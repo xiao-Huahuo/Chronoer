@@ -1,16 +1,21 @@
-from time_status import TimeStatus
+from typing import Optional
+
+from app.models.time_status import TimeStatus
 from datetime import datetime
-class TimeBlock:
-    def __init__(self):
-        self.id=0   #块的唯一标识符
-        self.uid=0   #块所属的用户id
-        self.time_from=datetime.now()  #起始时间
-        self.time_to=datetime.now()   #截止时间
-        self.title=''  #块标题
-        self.content=''  #块内容
-        self.comment=''  #注释
-        self.tag=''   #内容标签
-        self.color=None   #块颜色
-        self.status=TimeStatus.NONE   #块状态
+from sqlmodel import SQLModel,Field,Relationship
 
+class TimeBlockBase(SQLModel):
+    time_from:datetime=Field(default_factory=datetime.now) #起始时间
+    time_to:datetime=Field(default_factory=datetime.now) #截止时间
+    title:str #块标题
+    content:str #块内容
+    comment:str  #注释
+    tag:str #内容标签
+    color:str  #块颜色
+    status:TimeStatus=Field(default=TimeStatus.NONE)  #块状态
 
+class TimeBlock(TimeBlockBase,table=True):
+    id:int=Field(default=None,primary_key=True) #块id,主键
+    #外键和对应的User对象
+    uid:int=Field(foreign_key='user.uid') #块所属的用户id
+    user:Optional["User"]=Relationship(back_populates="timeblocks")

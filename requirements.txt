@@ -1,0 +1,6 @@
+fastapi
+uvicorn  #运行fastapi的服务器,类似于tomcat
+sqlmodel #ORM框架
+passlib #用于密码加密
+bcrypt==4.0.1 #用户密码加密
+uvicorn #指定端口

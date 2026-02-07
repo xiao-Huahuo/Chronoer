@@ -8,6 +8,7 @@
 - FastAPI
 - Flutter
 - SQLite
+- SQLModel
 - Vue
 - Gemini 2.5 Pro API
 ##### 项目架构
