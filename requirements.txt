@@ -4,3 +4,6 @@ sqlmodel #ORM框架
 passlib #用于密码加密
 bcrypt==4.0.1 #用户密码加密
 uvicorn #指定端口
+python-jose #JWT
+cryptography #JWT
+python-multipart

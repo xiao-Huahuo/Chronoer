@@ -8,6 +8,7 @@ from app.core.security import get_password_hash
 # 创建路由器
 router = APIRouter()  #在main中被登记为"/user"
 
+#用户注册
 @router.post("/", response_model=UserRead) #最后返回字段是基于响应DTO(UserRead)过滤后的
 def create_user(user: UserCreate, session: Session = Depends(get_session)): #接收注册DTO(UserCreate)
     # 1. 检查邮箱是否已存在 (可选，但推荐)

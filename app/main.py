@@ -1,9 +1,9 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.core.database import create_db_and_tables
-from app.api.routes import user as user_router
-# 必须导入所有模型，以便 SQLModel 能识别它们的关系
-from app.models.time_block import TimeBlock 
+from app.api.routes import user as user_router,login
+
+
 
 # 定义生命周期管理器
 @asynccontextmanager
@@ -16,16 +16,14 @@ async def lifespan(app: FastAPI):
 # 将 lifespan 传入 FastAPI
 app = FastAPI(lifespan=lifespan)
 
-# 修正：使用 user_router.router
+# 注入路由
 app.include_router(user_router.router, prefix="/users", tags=["users"])
+app.include_router(login.router,prefix="/login",tags=["login"])
+
 
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
-
-@app.get("/hello/{name}")
-async def say_hello(name: str):
-    return {"message": f"Hello {name}"}
 
 if __name__ == "__main__":
     import uvicorn
