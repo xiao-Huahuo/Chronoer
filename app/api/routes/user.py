@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlmodel import Session
 from app.core.database import get_session
 from app.models.user import User
-from app.schemas.user import UserCreate, UserRead
+from app.schemas.user import UserCreate, UserRead, UserUpdate
 from app.core.security import get_password_hash
 from app.api.deps import get_current_user
 
@@ -12,6 +12,12 @@ router = APIRouter()  #在main中被登记为"/user"
 #用户注册
 @router.post("/", response_model=UserRead) #最后返回字段是基于响应DTO(UserRead)过滤后的
 def create_user(user: UserCreate, session: Session = Depends(get_session)): #接收注册DTO(UserCreate)
+    """
+    创建新用户
+    :param user: 
+    :param session: 
+    :return: 
+    """
     # 1. 检查邮箱是否已存在 (可选，但推荐)
     # ... (先略过，为了简单，以后再加)
 
@@ -30,11 +36,46 @@ def create_user(user: UserCreate, session: Session = Depends(get_session)): #接
     # 5. 返回
     return db_user #最后返回User模型,然后基于"response_model=UserRead"过滤,返回一个UserRead给前端
 
-#查询用户信息
+#查询个人信息
 #Header格式:  Authorization: bearer <你的Access Token>
 @router.get("/me",response_model=UserRead)
 def get_user(current_user: User = Depends(get_current_user)):
     """
-    获取当前登录用户的信息
+    获取当前登录用户的个人信息
+    :param current_user: 
+    :return: 
     """
+    return current_user
+
+#修改个人信息(部分更新)
+@router.patch("/me",response_model=UserRead)
+def update_user(user_in:UserUpdate,session:Session=Depends(get_session),current_user: User = Depends(get_current_user)):
+    """
+    更新当前登录用户的个人信息
+    :param user_in: 更新的用户信息
+    :param session: 
+    :param current_user: 
+    :return: 
+    """
+    # 1. 提取需要更新的数据的字典 (排除None字段)
+    update_data = user_in.model_dump(exclude_unset=True)
+
+    # 2. 如果包含密码，需要特殊处理
+    if "pwd" in update_data:
+        # 加密新密码
+        hashed_password = get_password_hash(update_data["pwd"])
+        # 从更新数据中移除明文密码
+        del update_data["pwd"]
+        # 添加加密后的密码字段
+        update_data["hashed_pwd"] = hashed_password
+
+    # 3. 根据字典更新当前用户对象
+    current_user.sqlmodel_update(update_data)
+
+    # 4. 保存到数据库
+    session.add(current_user)
+    session.commit()
+    session.refresh(current_user)
+
+    # 5. 返回更新后的用户
     return current_user

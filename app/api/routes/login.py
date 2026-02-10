@@ -22,7 +22,10 @@ def login_access_token(
         #password: 你的密码 (例如 111111)
 ) -> Any:
     """
-    OAuth2 兼容的 Token 登录接口，获取 Access Token
+    OAuth2兼容的access-token验证登录接口
+    :param session:
+    :param form_data:
+    :return:
     """
     # 根据邮箱查找用户
     # 注意：OAuth2 规范要求字段名为 username，但我们实际传的是邮箱
