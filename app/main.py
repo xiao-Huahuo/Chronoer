@@ -20,7 +20,6 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(user_router.router, prefix="/users", tags=["users"])
 app.include_router(login.router,prefix="/login",tags=["login"])
 
-
 @app.get("/")
 async def root():
     return {"message": "Hello World"}

@@ -4,6 +4,7 @@ from app.core.database import get_session
 from app.models.user import User
 from app.schemas.user import UserCreate, UserRead
 from app.core.security import get_password_hash
+from app.api.deps import get_current_user
 
 # 创建路由器
 router = APIRouter()  #在main中被登记为"/user"
@@ -28,3 +29,12 @@ def create_user(user: UserCreate, session: Session = Depends(get_session)): #接
 
     # 5. 返回
     return db_user #最后返回User模型,然后基于"response_model=UserRead"过滤,返回一个UserRead给前端
+
+#查询用户信息
+#Header格式:  Authorization: bearer <你的Access Token>
+@router.get("/me",response_model=UserRead)
+def get_user(current_user: User = Depends(get_current_user)):
+    """
+    获取当前登录用户的信息
+    """
+    return current_user
