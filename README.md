@@ -24,7 +24,6 @@ Chronoer/
 │   ├── core/                # 全局配置与基础设施
 │   ├── models/              # 数据库模型（ORM）
 │   ├── schemas/             # Pydantic 数据模型（请求/响应）
-│   ├── repository/          # 纯数据库操作
 │   ├── services/            # 业务逻辑层
 │   ├── api/                 # 路由层
 │   └── ai/                  # 智能层

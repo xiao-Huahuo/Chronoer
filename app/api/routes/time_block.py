@@ -64,6 +64,64 @@ def get_time_blocks(
     #执行查询
     return session.exec(statement).all()
 
+
+
+#批量删除时间块
+@router.post("/batch-delete",response_model=List[TimeBlockRead])
+def delete_time_block_batch(ids:List[int],session:Session=Depends(get_session),current_user:User=Depends(get_current_user)):
+    # 1. 一次性查出所有属于当前用户的、待删除的块
+    statement = select(TimeBlock).where(
+        TimeBlock.uid == current_user.uid,
+        TimeBlock.id.in_(ids)
+    )
+    blocks_to_delete = session.exec(statement).all()
+
+    if not blocks_to_delete:
+        raise HTTPException(status_code=404, detail="No matching time blocks found to delete.")
+
+    # 2. 循环删除已查出的对象 (这部分很快，因为对象已在内存中)
+    for time in blocks_to_delete:
+        session.delete(time)
+
+    session.commit()
+
+    # 返回被成功删除的列表
+    return blocks_to_delete
+
+#批量修改时间块
+@router.post("/batch-update",response_model=List[TimeBlockRead])
+def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends(get_session),current_user:User=Depends(get_current_user)):
+    # 1. 获取所有需要更新的 ID
+    ids = time_in.update_dict.keys()
+    
+    # 2. 查询这些 ID 对应的、属于当前用户的 TimeBlock
+    statement = select(TimeBlock).where(
+        TimeBlock.uid == current_user.uid,
+        TimeBlock.id.in_(ids)
+    )
+    blocks_to_update = session.exec(statement).all()
+    
+    # 3. 遍历 TimeBlock 列表，更新每一个 TimeBlock
+    for time_block in blocks_to_update:
+        #  确保 update_dict 中包含该 TimeBlock 的 ID
+        if time_block.id not in time_in.update_dict:
+            # 如果没有，说明数据不一致，直接忽略 (或者抛出异常)
+            continue
+
+        update_details = time_in.update_dict[time_block.id].model_dump(exclude_unset=True)
+        time_block.sqlmodel_update(update_details)
+        
+        # 重要:添加到 session 中
+        session.add(time_block)
+
+    session.commit()
+    
+    # 刷新 TimeBlock 对象
+    for time_block in blocks_to_update:
+        session.refresh(time_block)
+    
+    return blocks_to_update
+
 #修改时间块(部分更新)
 @router.patch(path="/{id}",response_model=TimeBlockRead)
 def update_time_block(time_in:TimeBlockUpdate,id:int,current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
@@ -77,7 +135,7 @@ def update_time_block(time_in:TimeBlockUpdate,id:int,current_user:User=Depends(g
     #部分更新
     update_data=time_in.model_dump(exclude_unset=True)
     time_block_db.sqlmodel_update(update_data)
-    #保存
+    #保存并刷新
     session.add(time_block_db)
     session.commit()
     session.refresh(time_block_db)

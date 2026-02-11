@@ -1,5 +1,5 @@
 #DTOs
-from typing import Optional
+from typing import Optional,Dict
 
 from sqlmodel import SQLModel
 
@@ -45,3 +45,7 @@ class TimeBlockUpdate(SQLModel):
     tag:Optional[str]=None
     color:Optional[str]=None
     status:Optional[TimeStatus]=None
+
+#批量修改DTO
+class TimeBlockUpdateBatch(SQLModel):
+    update_dict:Dict[int,TimeBlockUpdate] #{id:Update}
