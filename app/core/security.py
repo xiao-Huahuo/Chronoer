@@ -7,7 +7,7 @@ from passlib.context import CryptContext
 #常量,应该从环境变量获取,此处开发使用
 SECRET_KEY = "09d25e094faa6ca2556c81" #密钥
 ALGORITHM = "HS256" #加密算法,采用Hash256
-ACCESS_TOKEN_EXPIRE_MINUTES = 30  #token有效期为30min
+ACCESS_TOKEN_EXPIRE_MINUTES = 180  #token有效期为180min (3小时)
 #####################
 
 

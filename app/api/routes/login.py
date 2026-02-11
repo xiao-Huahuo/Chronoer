@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -38,6 +38,11 @@ def login_access_token(
 
     # 检查用户是否被冻结 (可选)
     # ...
+
+    # 更新最后登录时间
+    user.last_login = datetime.now()
+    session.add(user)
+    session.commit()
 
     # 生成 Token 有效期
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
