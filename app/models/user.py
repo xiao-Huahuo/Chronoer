@@ -7,7 +7,8 @@ from typing import List, Optional
 class UserBase(SQLModel):
     uname:str=Field(index=True) #用户名
     email:str=Field(unique=True,index=True)  #邮箱,不可重复,建立索引便于查找
-    phone:str=Field(default=None,unique=True,index=True) #手机号,不可重复,建立索引便于查找
+    # 修改：手机号不再唯一，且可选
+    phone:Optional[str]=Field(default=None) 
     access:UserAccess=Field(default=UserAccess.NORMAL)  #用户权限,默认普通用户
 
 #数据库模型

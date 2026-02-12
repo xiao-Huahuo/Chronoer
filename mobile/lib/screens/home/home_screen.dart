@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../time_block/time_block_list_screen.dart';
+import '../profile/profile_screen.dart';
+import '../stats/stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,8 +15,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<Widget> _pages = [
     const TimeBlockListScreen(), // 日程
-    const Center(child: Text("统计页面 (开发中)")), // 统计
-    const Center(child: Text("我的页面 (开发中)")), // 我的
+    const StatsScreen(), // 统计
+    const ProfileScreen(), // 我的
   ];
 
   @override

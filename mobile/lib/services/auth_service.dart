@@ -9,20 +9,36 @@ class AuthService {
   // 登录
   Future<String> login(String email, String password) async {
     try {
-      // OAuth2 表单提交
       final response = await _dio.post(
         ApiConstants.login,
         data: {
-          'username': email, // OAuth2 规范字段名为 username
+          'username': email,
           'password': password,
         },
         options: Options(
-          contentType: Headers.formUrlEncodedContentType, // 关键：表单格式
+          contentType: Headers.formUrlEncodedContentType,
         ),
       );
-
-      // 返回 access_token
       return response.data['access_token'];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // 注册
+  Future<User> register(String uname, String email, String password, String? phone) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.register,
+        data: {
+          'uname': uname,
+          'email': email,
+          'pwd': password,
+          'phone': phone,
+          'access': 1, // 默认普通用户
+        },
+      );
+      return User.fromJson(response.data);
     } catch (e) {
       rethrow;
     }
