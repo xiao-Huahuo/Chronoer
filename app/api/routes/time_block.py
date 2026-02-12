@@ -67,7 +67,7 @@ def get_time_blocks(
 
 
 #批量删除时间块
-@router.post("/batch-delete",response_model=List[TimeBlockRead])
+@router.post("/batch/delete",response_model=List[TimeBlockRead])
 def delete_time_block_batch(ids:List[int],session:Session=Depends(get_session),current_user:User=Depends(get_current_user)):
     # 1. 一次性查出所有属于当前用户的、待删除的块
     statement = select(TimeBlock).where(
@@ -89,7 +89,7 @@ def delete_time_block_batch(ids:List[int],session:Session=Depends(get_session),c
     return blocks_to_delete
 
 #批量修改时间块
-@router.post("/batch-update",response_model=List[TimeBlockRead])
+@router.post("/batch/update",response_model=List[TimeBlockRead])
 def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends(get_session),current_user:User=Depends(get_current_user)):
     # 1. 获取所有需要更新的 ID
     ids = time_in.update_dict.keys()
@@ -105,7 +105,6 @@ def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends
     for time_block in blocks_to_update:
         #  确保 update_dict 中包含该 TimeBlock 的 ID
         if time_block.id not in time_in.update_dict:
-            # 如果没有，说明数据不一致，直接忽略 (或者抛出异常)
             continue
 
         update_details = time_in.update_dict[time_block.id].model_dump(exclude_unset=True)
