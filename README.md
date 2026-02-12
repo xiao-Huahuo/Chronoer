@@ -17,8 +17,9 @@
 - **客户端层**:负责用户交互,可视化呈现等,分为**Android端**和**网页端**;
 - **业务层**:负责后台数据处理和复杂逻辑处理,连接智能层和客户端;
 - **智能层**:负责规则系统、统计分析与未来智能体能力的统一接口.
-##### 文件结构与功能划分
-```
+### 文件结构与功能划分
+##### 后端
+```shell
 Chronoer/
 ├── app/                     # 后端 (FastAPI)
 │   ├── main.py              # 入口，创建 FastAPI 实例
@@ -28,8 +29,6 @@ Chronoer/
 │   ├── services/            # 业务逻辑层 (复杂业务)
 │   ├── api/                 # 路由层 (基础业务)
 │   └── ai/                  # 智能层
-├── mobile/                  # 移动端 (Flutter)
-├── web/                     # 网页端 (Vue)
 ├── tests/                   # 测试
 ├── doc/                     # 项目文档
 ├── database.db              # SQLite数据库
@@ -37,6 +36,28 @@ Chronoer/
 ├── README.md                # 项目说明
 └── .gitignore               # Git忽略文件
 ```
+##### 移动端
+采用**Feature-first (按功能分层)** + **MVVM (Model-View-ViewModel)** 的架构.
+```shell
+Chronoer/mobile/lib/
+├── main.dart                # 入口文件 (配置 Theme, Route, Provider)
+├── core/                    # 核心通用模块 (全局共用)
+│   ├── constants/           # 常量 (API地址, 颜色, 字体)
+│   ├── network/             # 网络请求封装 (Dio Client, Interceptors)
+│   ├── storage/             # 本地存储 (SharedPreferences, SecureStorage)
+│   ├── theme/               # 主题配置 (Light/Dark Mode)
+│   └── utils/               # 工具类 (日期格式化, 验证器)
+├── models/                  # 数据模型 (Dart Class, fromJson/toJson)
+├── services/                # API 服务层 (直接调用后端接口)
+├── providers/               # 状态管理层 (ViewModel)
+├── screens/                 # 页面 (View) - 按功能模块划分
+│   ├── auth/                # 认证模块
+│   ├── home/                # 主页模块
+│   ├── time_block/          # 时间块模块
+│   └── stats/               # 统计模块
+└── widgets/                 # 全局通用组件
+```
+
 ### 功能合集
 ##### "事件+计划+课程表" 三位一体
 - 可制订**限时事件、打卡计划、课程表**,共同抽象为**时间块**:
