@@ -28,7 +28,6 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> {
       context,
       MaterialPageRoute(builder: (_) => BlockDetailScreen(block: block)),
     ).then((_) {
-      // 从详情页返回后刷新列表 (因为可能在详情页里删除了)
       Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
     });
   }
@@ -38,7 +37,6 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> {
       context,
       MaterialPageRoute(builder: (_) => CreateBlockScreen(existingBlock: block)),
     ).then((_) {
-      // 从编辑页返回后刷新列表
       Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
     });
   }
@@ -103,6 +101,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> {
               foregroundColor: Colors.white,
               icon: Icons.info,
               label: '详情',
+              borderRadius: const BorderRadius.horizontal(left: Radius.circular(24)), // 适配卡片圆角
             ),
             SlidableAction(
               onPressed: (context) => _navigateToEdit(block),
@@ -117,25 +116,43 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> {
               foregroundColor: Colors.white,
               icon: Icons.delete,
               label: '删除',
+              borderRadius: const BorderRadius.horizontal(right: Radius.circular(24)), // 适配卡片圆角
             ),
           ],
         ),
         child: Card(
           margin: EdgeInsets.zero,
+          elevation: 0, // 去阴影
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24), // 大圆角
+            side: BorderSide(color: Colors.grey.withOpacity(0.1), width: 1), // 极淡边框
+          ),
           child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), // 增加内边距
             leading: CircleAvatar(
-              backgroundColor: _parseColor(block.color),
-              child: Text(block.tag.isNotEmpty ? block.tag[0] : "?", style: const TextStyle(color: Colors.white)),
+              backgroundColor: _parseColor(block.color).withOpacity(0.2), // 浅色背景
+              child: Text(
+                block.tag.isNotEmpty ? block.tag[0] : "?", 
+                style: TextStyle(color: _parseColor(block.color), fontWeight: FontWeight.bold), // 深色文字
+              ),
             ),
-            title: Text(block.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(block.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(block.content, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 4),
-                Text(
-                  "${dateFormat.format(block.timeFrom)} - ${dateFormat.format(block.timeTo)}",
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                Text(block.content, maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.access_time, size: 14, color: Colors.grey[500]),
+                    const SizedBox(width: 4),
+                    Text(
+                      "${dateFormat.format(block.timeFrom)} - ${dateFormat.format(block.timeTo)}",
+                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -168,14 +185,14 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> {
 
   Widget _buildStatusChip(TimeStatus status) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: status.color.withOpacity(0.2),
+        color: status.color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         status.label,
-        style: TextStyle(fontSize: 12, color: status.color),
+        style: TextStyle(fontSize: 12, color: status.color, fontWeight: FontWeight.bold),
       ),
     );
   }

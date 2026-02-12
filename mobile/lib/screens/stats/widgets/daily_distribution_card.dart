@@ -20,10 +20,14 @@ class DailyDistributionCard extends StatelessWidget {
     }
 
     return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Colors.grey.withOpacity(0.1), width: 1),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -34,11 +38,15 @@ class DailyDistributionCard extends StatelessWidget {
               child: Column(
                 children: [
                   const TabBar(
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.grey,
+                    indicatorColor: Color(0xFF00E2DC), // 青色指示器
                     tabs: [
                       Tab(text: "时间块"),
                       Tab(text: "标签分类"),
                     ],
                   ),
+                  const SizedBox(height: 16),
                   SizedBox(
                     height: 250,
                     child: TabBarView(

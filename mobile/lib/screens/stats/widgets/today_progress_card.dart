@@ -20,10 +20,14 @@ class TodayProgressCard extends StatelessWidget {
     }
 
     return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0, // 去阴影
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Colors.grey.withOpacity(0.1), width: 1),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(24.0), // 增加内边距
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -88,7 +92,7 @@ class TodayProgressCard extends StatelessWidget {
   Widget _buildLegend(Color color, String text) {
     return Row(
       children: [
-        Container(width: 12, height: 12, color: color),
+        Container(width: 12, height: 12, decoration: BoxDecoration(color: color, shape: BoxShape.circle)), // 圆形图例
         const SizedBox(width: 4),
         Text(text, style: const TextStyle(fontSize: 12)),
       ],
