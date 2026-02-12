@@ -64,7 +64,18 @@ def get_time_blocks(
     #执行查询
     return session.exec(statement).all()
 
-
+#批量创建时间块
+@router.post("/batch/create",response_model=List[TimeBlockRead])
+def create_time_block_batch(times_in:List[TimeBlockCreate],current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
+    time_blocks_db=[TimeBlock.model_validate(time,update={"uid":current_user.uid}) for time in times_in]
+    for time in time_blocks_db:
+        if time.time_to<=time.time_from:
+            time.time_to=time.time_from+timedelta(hours=1)
+    session.add_all(time_blocks_db)
+    session.commit()
+    for time in time_blocks_db:
+        session.refresh(time)
+    return time_blocks_db
 
 #批量删除时间块
 @router.post("/batch/delete",response_model=List[TimeBlockRead])
