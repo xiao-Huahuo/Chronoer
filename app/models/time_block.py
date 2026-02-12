@@ -10,7 +10,7 @@ class TimeBlockBase(SQLModel):
     title:str #块标题
     content:str #块内容
     comment:str  #注释
-    tag:str #内容标签
+    tag:str #内容标签,应为"tag1,tag2,tag3"等格式
     color:str  #块颜色
     status:TimeStatus=Field(default=TimeStatus.NONE)  #块状态
 

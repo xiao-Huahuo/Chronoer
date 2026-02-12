@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.core.database import create_db_and_tables
-from app.api.routes import user as user_router,login,time_block
+from app.api.routes import user as user_router,login,time_block,stats
 
 
 
@@ -19,8 +19,8 @@ app = FastAPI(lifespan=lifespan)
 # 注入路由
 app.include_router(user_router.router, prefix="/users", tags=["users"])
 app.include_router(login.router,prefix="/login",tags=["login"])
-app.include_router(time_block.router,prefix="/time",tags=["time"])
-
+app.include_router(time_block.router,prefix="/time",tags=["time","time-block"])
+app.include_router(stats.router,prefix="/stats",tags=["stats","statistics","graph"])
 @app.get("/")
 async def root():
     return {"message": "Hello World"}

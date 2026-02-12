@@ -1,0 +1,952 @@
+[
+  {
+    "title": "项目复盘会议",
+    "content": "总结本周工作进度与问题",
+    "comment": "记得带笔记本",
+    "tag": "工作",
+    "color": "#FF5733",
+    "time_from": "2026-02-12T09:00:00",
+    "time_to": "2026-02-12T10:30:00",
+    "status": 2
+  },
+  {
+    "title": "深入学习Flutter",
+    "content": "阅读官方文档关于状态管理的部分",
+    "comment": "重点看Provider和Riverpod",
+    "tag": "学习",
+    "color": "#3498db",
+    "time_from": "2026-02-12T14:00:00",
+    "time_to": "2026-02-12T16:00:00",
+    "status": 1
+  },
+  {
+    "title": "健身房锻炼",
+    "content": "有氧运动30分钟+力量训练",
+    "comment": "带水杯",
+    "tag": "生活",
+    "color": "#2ecc71",
+    "time_from": "2026-02-12T18:30:00",
+    "time_to": "2026-02-12T20:00:00",
+    "status": 2
+  },
+  {
+    "title": "超市采购",
+    "content": "买牛奶、面包、水果",
+    "comment": "查看冰箱缺什么",
+    "tag": "生活",
+    "color": "#f1c40f",
+    "time_from": "2026-02-13T10:00:00",
+    "time_to": "2026-02-13T11:00:00",
+    "status": 2
+  },
+  {
+    "title": "修复后端Bug",
+    "content": "解决批量删除接口的权限问题",
+    "comment": "参考StackOverflow",
+    "tag": "工作",
+    "color": "#e74c3c",
+    "time_from": "2026-02-13T13:00:00",
+    "time_to": "2026-02-13T15:30:00",
+    "status": 2
+  },
+  {
+    "title": "观看电影",
+    "content": "重温《星际穿越》",
+    "comment": "准备爆米花",
+    "tag": "娱乐",
+    "color": "#9b59b6",
+    "time_from": "2026-02-13T20:00:00",
+    "time_to": "2026-02-13T22:30:00",
+    "status": 2
+  },
+  {
+    "title": "撰写周报",
+    "content": "整理本周工作产出",
+    "comment": "发送给Leader",
+    "tag": "工作",
+    "color": "#34495e",
+    "time_from": "2026-02-14T16:00:00",
+    "time_to": "2026-02-14T17:00:00",
+    "status": 2
+  },
+  {
+    "title": "阅读技术书籍",
+    "content": "《Python高级编程》第5章",
+    "comment": "做笔记",
+    "tag": "学习",
+    "color": "#1abc9c",
+    "time_from": "2026-02-15T09:30:00",
+    "time_to": "2026-02-15T11:30:00",
+    "status": 2
+  },
+  {
+    "title": "朋友聚餐",
+    "content": "去新开的火锅店",
+    "comment": "提前订位",
+    "tag": "社交",
+    "color": "#e67e22",
+    "time_from": "2026-02-15T18:00:00",
+    "time_to": "2026-02-15T21:00:00",
+    "status": 2
+  },
+  {
+    "title": "制定下周计划",
+    "content": "规划下周的工作和学习任务",
+    "comment": "使用Chronoer",
+    "tag": "规划",
+    "color": "#95a5a6",
+    "time_from": "2026-02-15T22:00:00",
+    "time_to": "2026-02-15T22:30:00",
+    "status": 2
+  },
+  {
+    "title": "早起晨跑",
+    "content": "公园跑5公里",
+    "comment": "带耳机",
+    "tag": "生活",
+    "color": "#2ecc71",
+    "time_from": "2026-02-16T06:30:00",
+    "time_to": "2026-02-16T07:30:00",
+    "status": 2
+  },
+  {
+    "title": "代码审查",
+    "content": "Review同事提交的代码",
+    "comment": "注意代码规范",
+    "tag": "工作",
+    "color": "#3498db",
+    "time_from": "2026-02-16T10:00:00",
+    "time_to": "2026-02-16T11:30:00",
+    "status": 2
+  },
+  {
+    "title": "午休",
+    "content": "休息一会儿",
+    "comment": "定闹钟",
+    "tag": "生活",
+    "color": "#bdc3c7",
+    "time_from": "2026-02-16T12:30:00",
+    "time_to": "2026-02-16T13:30:00",
+    "status": 2
+  },
+  {
+    "title": "需求分析",
+    "content": "分析新功能的需求文档",
+    "comment": "列出疑问点",
+    "tag": "工作",
+    "color": "#e74c3c",
+    "time_from": "2026-02-16T14:30:00",
+    "time_to": "2026-02-16T16:30:00",
+    "status": 2
+  },
+  {
+    "title": "学习SQLModel",
+    "content": "研究高级查询用法",
+    "comment": "写Demo测试",
+    "tag": "学习",
+    "color": "#9b59b6",
+    "time_from": "2026-02-17T09:00:00",
+    "time_to": "2026-02-17T11:00:00",
+    "status": 2
+  },
+  {
+    "title": "整理桌面",
+    "content": "清理电脑桌面文件",
+    "comment": "归档旧文件",
+    "tag": "生活",
+    "color": "#7f8c8d",
+    "time_from": "2026-02-17T19:00:00",
+    "time_to": "2026-02-17T19:30:00",
+    "status": 2
+  },
+  {
+    "title": "玩游戏",
+    "content": "打几把王者荣耀",
+    "comment": "适度娱乐",
+    "tag": "娱乐",
+    "color": "#f39c12",
+    "time_from": "2026-02-17T20:30:00",
+    "time_to": "2026-02-17T22:00:00",
+    "status": 2
+  },
+  {
+    "title": "编写API文档",
+    "content": "更新Swagger文档",
+    "comment": "详细描述参数",
+    "tag": "工作",
+    "color": "#16a085",
+    "time_from": "2026-02-18T10:00:00",
+    "time_to": "2026-02-18T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "团队分享会",
+    "content": "分享最近的技术心得",
+    "comment": "准备PPT",
+    "tag": "工作",
+    "color": "#8e44ad",
+    "time_from": "2026-02-18T15:00:00",
+    "time_to": "2026-02-18T16:30:00",
+    "status": 2
+  },
+  {
+    "title": "做饭",
+    "content": "尝试做红烧肉",
+    "comment": "看教程",
+    "tag": "生活",
+    "color": "#d35400",
+    "time_from": "2026-02-18T18:00:00",
+    "time_to": "2026-02-18T19:30:00",
+    "status": 2
+  },
+  {
+    "title": "背单词",
+    "content": "复习GRE单词",
+    "comment": "坚持每天背",
+    "tag": "学习",
+    "color": "#27ae60",
+    "time_from": "2026-02-19T08:00:00",
+    "time_to": "2026-02-19T08:30:00",
+    "status": 2
+  },
+  {
+    "title": "前端页面开发",
+    "content": "实现登录页面",
+    "comment": "注意响应式布局",
+    "tag": "工作",
+    "color": "#2980b9",
+    "time_from": "2026-02-19T09:30:00",
+    "time_to": "2026-02-19T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "听音乐",
+    "content": "放松心情",
+    "comment": "听周杰伦的新歌",
+    "tag": "娱乐",
+    "color": "#c0392b",
+    "time_from": "2026-02-19T21:00:00",
+    "time_to": "2026-02-19T22:00:00",
+    "status": 2
+  },
+  {
+    "title": "写博客",
+    "content": "记录本周的学习笔记",
+    "comment": "发布到掘金",
+    "tag": "学习",
+    "color": "#8e44ad",
+    "time_from": "2026-02-20T14:00:00",
+    "time_to": "2026-02-20T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "大扫除",
+    "content": "打扫房间卫生",
+    "comment": "拖地、擦窗户",
+    "tag": "生活",
+    "color": "#7f8c8d",
+    "time_from": "2026-02-21T09:00:00",
+    "time_to": "2026-02-21T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "逛街",
+    "content": "去商场买衣服",
+    "comment": "预算500元",
+    "tag": "生活",
+    "color": "#e67e22",
+    "time_from": "2026-02-21T14:00:00",
+    "time_to": "2026-02-21T17:00:00",
+    "status": 2
+  },
+  {
+    "title": "看书",
+    "content": "阅读《百年孤独》",
+    "comment": "看到第10章",
+    "tag": "娱乐",
+    "color": "#16a085",
+    "time_from": "2026-02-22T10:00:00",
+    "time_to": "2026-02-22T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "准备面试",
+    "content": "复习算法题",
+    "comment": "刷LeetCode",
+    "tag": "学习",
+    "color": "#2c3e50",
+    "time_from": "2026-02-22T14:00:00",
+    "time_to": "2026-02-22T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "冥想",
+    "content": "放松身心",
+    "comment": "专注呼吸",
+    "tag": "生活",
+    "color": "#95a5a6",
+    "time_from": "2026-02-22T21:00:00",
+    "time_to": "2026-02-22T21:30:00",
+    "status": 2
+  },
+  {
+    "title": "早会",
+    "content": "同步今日工作计划",
+    "comment": "准时参加",
+    "tag": "工作",
+    "color": "#e74c3c",
+    "time_from": "2026-02-23T09:00:00",
+    "time_to": "2026-02-23T09:30:00",
+    "status": 2
+  },
+  {
+    "title": "编写单元测试",
+    "content": "为核心模块编写测试用例",
+    "comment": "覆盖率达到80%",
+    "tag": "工作",
+    "color": "#27ae60",
+    "time_from": "2026-02-23T10:00:00",
+    "time_to": "2026-02-23T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "学习Docker",
+    "content": "了解容器化部署",
+    "comment": "编写Dockerfile",
+    "tag": "学习",
+    "color": "#2980b9",
+    "time_from": "2026-02-23T14:00:00",
+    "time_to": "2026-02-23T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "散步",
+    "content": "饭后散步",
+    "comment": "消食",
+    "tag": "生活",
+    "color": "#f1c40f",
+    "time_from": "2026-02-23T19:00:00",
+    "time_to": "2026-02-23T19:30:00",
+    "status": 2
+  },
+  {
+    "title": "看新闻",
+    "content": "了解时事热点",
+    "comment": "关注科技新闻",
+    "tag": "生活",
+    "color": "#34495e",
+    "time_from": "2026-02-24T08:00:00",
+    "time_to": "2026-02-24T08:30:00",
+    "status": 2
+  },
+  {
+    "title": "数据库优化",
+    "content": "分析慢查询日志",
+    "comment": "添加索引",
+    "tag": "工作",
+    "color": "#8e44ad",
+    "time_from": "2026-02-24T09:30:00",
+    "time_to": "2026-02-24T11:30:00",
+    "status": 2
+  },
+  {
+    "title": "写日记",
+    "content": "记录今天发生的事情",
+    "comment": "反思",
+    "tag": "生活",
+    "color": "#d35400",
+    "time_from": "2026-02-24T22:00:00",
+    "time_to": "2026-02-24T22:30:00",
+    "status": 2
+  },
+  {
+    "title": "学习Vue3",
+    "content": "了解组合式API",
+    "comment": "写个小Demo",
+    "tag": "学习",
+    "color": "#42b983",
+    "time_from": "2026-02-25T14:00:00",
+    "time_to": "2026-02-25T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "洗衣服",
+    "content": "清洗一周的脏衣服",
+    "comment": "分类清洗",
+    "tag": "生活",
+    "color": "#bdc3c7",
+    "time_from": "2026-02-25T19:00:00",
+    "time_to": "2026-02-25T20:00:00",
+    "status": 2
+  },
+  {
+    "title": "代码重构",
+    "content": "优化旧代码结构",
+    "comment": "提高可读性",
+    "tag": "工作",
+    "color": "#c0392b",
+    "time_from": "2026-02-26T10:00:00",
+    "time_to": "2026-02-26T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "喝咖啡",
+    "content": "去星巴克坐坐",
+    "comment": "点杯拿铁",
+    "tag": "生活",
+    "color": "#7f8c8d",
+    "time_from": "2026-02-26T15:00:00",
+    "time_to": "2026-02-26T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "看综艺",
+    "content": "看《脱口秀大会》",
+    "comment": "放松一下",
+    "tag": "娱乐",
+    "color": "#f39c12",
+    "time_from": "2026-02-26T20:00:00",
+    "time_to": "2026-02-26T21:30:00",
+    "status": 2
+  },
+  {
+    "title": "制定月度计划",
+    "content": "规划下个月的目标",
+    "comment": "分解任务",
+    "tag": "规划",
+    "color": "#2c3e50",
+    "time_from": "2026-02-27T09:00:00",
+    "time_to": "2026-02-27T10:00:00",
+    "status": 2
+  },
+  {
+    "title": "学习算法",
+    "content": "研究动态规划",
+    "comment": "做几道题",
+    "tag": "学习",
+    "color": "#e74c3c",
+    "time_from": "2026-02-27T14:00:00",
+    "time_to": "2026-02-27T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "打扫卫生",
+    "content": "清理厨房油污",
+    "comment": "带手套",
+    "tag": "生活",
+    "color": "#95a5a6",
+    "time_from": "2026-02-28T10:00:00",
+    "time_to": "2026-02-28T11:30:00",
+    "status": 2
+  },
+  {
+    "title": "看展",
+    "content": "去美术馆看画展",
+    "comment": "拍照留念",
+    "tag": "娱乐",
+    "color": "#1abc9c",
+    "time_from": "2026-02-28T14:00:00",
+    "time_to": "2026-02-28T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "家庭聚会",
+    "content": "和家人一起吃饭",
+    "comment": "聊聊天",
+    "tag": "社交",
+    "color": "#e67e22",
+    "time_from": "2026-02-28T18:00:00",
+    "time_to": "2026-02-28T20:00:00",
+    "status": 2
+  },
+  {
+    "title": "早睡早起",
+    "content": "调整作息",
+    "comment": "坚持21天",
+    "tag": "生活",
+    "color": "#2ecc71",
+    "time_from": "2026-03-01T22:00:00",
+    "time_to": "2026-03-02T06:00:00",
+    "status": 2
+  },
+  {
+    "title": "学习英语",
+    "content": "练习口语",
+    "comment": "跟读美剧",
+    "tag": "学习",
+    "color": "#3498db",
+    "time_from": "2026-03-02T08:00:00",
+    "time_to": "2026-03-02T08:30:00",
+    "status": 2
+  },
+  {
+    "title": "工作汇报",
+    "content": "向领导汇报工作进度",
+    "comment": "准备数据",
+    "tag": "工作",
+    "color": "#34495e",
+    "time_from": "2026-03-02T10:00:00",
+    "time_to": "2026-03-02T11:00:00",
+    "status": 2
+  },
+  {
+    "title": "午休",
+    "content": "小睡一会儿",
+    "comment": "恢复精力",
+    "tag": "生活",
+    "color": "#bdc3c7",
+    "time_from": "2026-03-02T12:30:00",
+    "time_to": "2026-03-02T13:30:00",
+    "status": 2
+  },
+  {
+    "title": "写代码",
+    "content": "开发新功能模块",
+    "comment": "注意逻辑严谨",
+    "tag": "工作",
+    "color": "#9b59b6",
+    "time_from": "2026-03-02T14:30:00",
+    "time_to": "2026-03-02T17:30:00",
+    "status": 2
+  },
+  {
+    "title": "跑步",
+    "content": "夜跑5公里",
+    "comment": "注意安全",
+    "tag": "生活",
+    "color": "#2ecc71",
+    "time_from": "2026-03-02T20:00:00",
+    "time_to": "2026-03-02T21:00:00",
+    "status": 2
+  },
+  {
+    "title": "看技术博客",
+    "content": "了解最新的前端技术",
+    "comment": "收藏好文章",
+    "tag": "学习",
+    "color": "#e74c3c",
+    "time_from": "2026-03-03T09:00:00",
+    "time_to": "2026-03-03T10:00:00",
+    "status": 2
+  },
+  {
+    "title": "开会",
+    "content": "讨论产品设计方案",
+    "comment": "发表意见",
+    "tag": "工作",
+    "color": "#f39c12",
+    "time_from": "2026-03-03T14:00:00",
+    "time_to": "2026-03-03T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "做瑜伽",
+    "content": "练习瑜伽动作",
+    "comment": "拉伸筋骨",
+    "tag": "生活",
+    "color": "#1abc9c",
+    "time_from": "2026-03-03T19:00:00",
+    "time_to": "2026-03-03T20:00:00",
+    "status": 2
+  },
+  {
+    "title": "看纪录片",
+    "content": "观看《地球脉动》",
+    "comment": "感受大自然",
+    "tag": "娱乐",
+    "color": "#2c3e50",
+    "time_from": "2026-03-03T21:00:00",
+    "time_to": "2026-03-03T22:00:00",
+    "status": 2
+  },
+  {
+    "title": "整理笔记",
+    "content": "整理昨天的学习笔记",
+    "comment": "归纳总结",
+    "tag": "学习",
+    "color": "#8e44ad",
+    "time_from": "2026-03-04T08:30:00",
+    "time_to": "2026-03-04T09:30:00",
+    "status": 2
+  },
+  {
+    "title": "Bug修复",
+    "content": "修复线上紧急Bug",
+    "comment": "尽快解决",
+    "tag": "工作",
+    "color": "#c0392b",
+    "time_from": "2026-03-04T10:00:00",
+    "time_to": "2026-03-04T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "学习Go语言",
+    "content": "了解Go的基本语法",
+    "comment": "写个Hello World",
+    "tag": "学习",
+    "color": "#2980b9",
+    "time_from": "2026-03-04T14:00:00",
+    "time_to": "2026-03-04T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "买菜",
+    "content": "去菜市场买新鲜蔬菜",
+    "comment": "准备晚餐",
+    "tag": "生活",
+    "color": "#27ae60",
+    "time_from": "2026-03-04T17:30:00",
+    "time_to": "2026-03-04T18:30:00",
+    "status": 2
+  },
+  {
+    "title": "看小说",
+    "content": "阅读《三体》",
+    "comment": "太精彩了",
+    "tag": "娱乐",
+    "color": "#7f8c8d",
+    "time_from": "2026-03-04T20:00:00",
+    "time_to": "2026-03-04T22:00:00",
+    "status": 2
+  },
+  {
+    "title": "晨读",
+    "content": "朗读英语文章",
+    "comment": "培养语感",
+    "tag": "学习",
+    "color": "#f1c40f",
+    "time_from": "2026-03-05T07:00:00",
+    "time_to": "2026-03-05T07:30:00",
+    "status": 2
+  },
+  {
+    "title": "写文档",
+    "content": "编写用户操作手册",
+    "comment": "图文并茂",
+    "tag": "工作",
+    "color": "#34495e",
+    "time_from": "2026-03-05T09:00:00",
+    "time_to": "2026-03-05T11:00:00",
+    "status": 2
+  },
+  {
+    "title": "午休",
+    "content": "休息一下",
+    "comment": "闭目养神",
+    "tag": "生活",
+    "color": "#bdc3c7",
+    "time_from": "2026-03-05T12:30:00",
+    "time_to": "2026-03-05T13:30:00",
+    "status": 2
+  },
+  {
+    "title": "代码优化",
+    "content": "优化数据库查询性能",
+    "comment": "减少IO操作",
+    "tag": "工作",
+    "color": "#e67e22",
+    "time_from": "2026-03-05T14:30:00",
+    "time_to": "2026-03-05T16:30:00",
+    "status": 2
+  },
+  {
+    "title": "看直播",
+    "content": "看技术大会直播",
+    "comment": "学习新技术",
+    "tag": "学习",
+    "color": "#9b59b6",
+    "time_from": "2026-03-05T19:00:00",
+    "time_to": "2026-03-05T21:00:00",
+    "status": 2
+  },
+  {
+    "title": "泡脚",
+    "content": "热水泡脚",
+    "comment": "促进血液循环",
+    "tag": "生活",
+    "color": "#d35400",
+    "time_from": "2026-03-05T21:30:00",
+    "time_to": "2026-03-05T22:00:00",
+    "status": 2
+  },
+  {
+    "title": "制定周末计划",
+    "content": "安排周末的活动",
+    "comment": "劳逸结合",
+    "tag": "规划",
+    "color": "#2c3e50",
+    "time_from": "2026-03-06T09:00:00",
+    "time_to": "2026-03-06T09:30:00",
+    "status": 2
+  },
+  {
+    "title": "学习Kubernetes",
+    "content": "了解K8s的基本概念",
+    "comment": "搭建集群",
+    "tag": "学习",
+    "color": "#3498db",
+    "time_from": "2026-03-06T10:00:00",
+    "time_to": "2026-03-06T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "写周报",
+    "content": "总结本周工作",
+    "comment": "按时提交",
+    "tag": "工作",
+    "color": "#95a5a6",
+    "time_from": "2026-03-06T16:00:00",
+    "time_to": "2026-03-06T17:00:00",
+    "status": 2
+  },
+  {
+    "title": "聚餐",
+    "content": "和同事聚餐",
+    "comment": "AA制",
+    "tag": "社交",
+    "color": "#e74c3c",
+    "time_from": "2026-03-06T18:30:00",
+    "time_to": "2026-03-06T21:00:00",
+    "status": 2
+  },
+  {
+    "title": "睡懒觉",
+    "content": "周末睡个懒觉",
+    "comment": "补觉",
+    "tag": "生活",
+    "color": "#bdc3c7",
+    "time_from": "2026-03-07T09:00:00",
+    "time_to": "2026-03-07T11:00:00",
+    "status": 2
+  },
+  {
+    "title": "打扫卫生",
+    "content": "彻底打扫房间",
+    "comment": "换洗床单",
+    "tag": "生活",
+    "color": "#7f8c8d",
+    "time_from": "2026-03-07T14:00:00",
+    "time_to": "2026-03-07T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "看电影",
+    "content": "去电影院看新上映的电影",
+    "comment": "买票",
+    "tag": "娱乐",
+    "color": "#8e44ad",
+    "time_from": "2026-03-07T19:00:00",
+    "time_to": "2026-03-07T21:30:00",
+    "status": 2
+  },
+  {
+    "title": "爬山",
+    "content": "去郊外爬山",
+    "comment": "呼吸新鲜空气",
+    "tag": "生活",
+    "color": "#27ae60",
+    "time_from": "2026-03-08T08:00:00",
+    "time_to": "2026-03-08T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "野餐",
+    "content": "在草地上野餐",
+    "comment": "带好食物",
+    "tag": "生活",
+    "color": "#f1c40f",
+    "time_from": "2026-03-08T12:30:00",
+    "time_to": "2026-03-08T14:00:00",
+    "status": 2
+  },
+  {
+    "title": "整理照片",
+    "content": "整理爬山拍的照片",
+    "comment": "发朋友圈",
+    "tag": "生活",
+    "color": "#e67e22",
+    "time_from": "2026-03-08T16:00:00",
+    "time_to": "2026-03-08T17:00:00",
+    "status": 2
+  },
+  {
+    "title": "准备下周工作",
+    "content": "查看下周日程",
+    "comment": "做好心理准备",
+    "tag": "工作",
+    "color": "#34495e",
+    "time_from": "2026-03-08T20:00:00",
+    "time_to": "2026-03-08T21:00:00",
+    "status": 2
+  },
+  {
+    "title": "早会",
+    "content": "周一例会",
+    "comment": "汇报工作",
+    "tag": "工作",
+    "color": "#c0392b",
+    "time_from": "2026-03-09T09:00:00",
+    "time_to": "2026-03-09T10:00:00",
+    "status": 2
+  },
+  {
+    "title": "需求评审",
+    "content": "评审新需求",
+    "comment": "提出问题",
+    "tag": "工作",
+    "color": "#2980b9",
+    "time_from": "2026-03-09T14:00:00",
+    "time_to": "2026-03-09T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "学习Redis",
+    "content": "了解Redis的数据结构",
+    "comment": "做笔记",
+    "tag": "学习",
+    "color": "#e74c3c",
+    "time_from": "2026-03-09T19:00:00",
+    "time_to": "2026-03-09T21:00:00",
+    "status": 2
+  },
+  {
+    "title": "写代码",
+    "content": "实现业务逻辑",
+    "comment": "单元测试",
+    "tag": "工作",
+    "color": "#1abc9c",
+    "time_from": "2026-03-10T09:30:00",
+    "time_to": "2026-03-10T12:00:00",
+    "status": 2
+  },
+  {
+    "title": "午休",
+    "content": "休息",
+    "comment": "睡觉",
+    "tag": "生活",
+    "color": "#bdc3c7",
+    "time_from": "2026-03-10T12:30:00",
+    "time_to": "2026-03-10T13:30:00",
+    "status": 2
+  },
+  {
+    "title": "技术调研",
+    "content": "调研新技术方案",
+    "comment": "写调研报告",
+    "tag": "工作",
+    "color": "#9b59b6",
+    "time_from": "2026-03-10T14:30:00",
+    "time_to": "2026-03-10T16:30:00",
+    "status": 2
+  },
+  {
+    "title": "看书",
+    "content": "阅读《黑客与画家》",
+    "comment": "很有启发",
+    "tag": "学习",
+    "color": "#2c3e50",
+    "time_from": "2026-03-10T20:00:00",
+    "time_to": "2026-03-10T22:00:00",
+    "status": 2
+  },
+  {
+    "title": "晨练",
+    "content": "做早操",
+    "comment": "活动筋骨",
+    "tag": "生活",
+    "color": "#2ecc71",
+    "time_from": "2026-03-11T07:00:00",
+    "time_to": "2026-03-11T07:30:00",
+    "status": 2
+  },
+  {
+    "title": "代码合并",
+    "content": "合并分支代码",
+    "comment": "解决冲突",
+    "tag": "工作",
+    "color": "#3498db",
+    "time_from": "2026-03-11T10:00:00",
+    "time_to": "2026-03-11T11:00:00",
+    "status": 2
+  },
+  {
+    "title": "发布上线",
+    "content": "发布新版本",
+    "comment": "观察日志",
+    "tag": "工作",
+    "color": "#e67e22",
+    "time_from": "2026-03-11T15:00:00",
+    "time_to": "2026-03-11T17:00:00",
+    "status": 2
+  },
+  {
+    "title": "庆祝",
+    "content": "庆祝项目上线",
+    "comment": "喝奶茶",
+    "tag": "生活",
+    "color": "#f1c40f",
+    "time_from": "2026-03-11T17:30:00",
+    "time_to": "2026-03-11T18:00:00",
+    "status": 2
+  },
+  {
+    "title": "学习Linux",
+    "content": "学习常用命令",
+    "comment": "实操练习",
+    "tag": "学习",
+    "color": "#34495e",
+    "time_from": "2026-03-12T09:00:00",
+    "time_to": "2026-03-12T11:00:00",
+    "status": 2
+  },
+  {
+    "title": "写PPT",
+    "content": "制作汇报PPT",
+    "comment": "美化排版",
+    "tag": "工作",
+    "color": "#8e44ad",
+    "time_from": "2026-03-12T14:00:00",
+    "time_to": "2026-03-12T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "看剧",
+    "content": "追剧",
+    "comment": "放松",
+    "tag": "娱乐",
+    "color": "#d35400",
+    "time_from": "2026-03-12T20:00:00",
+    "time_to": "2026-03-12T22:00:00",
+    "status": 2
+  },
+  {
+    "title": "整理房间",
+    "content": "收拾屋子",
+    "comment": "保持整洁",
+    "tag": "生活",
+    "color": "#95a5a6",
+    "time_from": "2026-03-13T09:00:00",
+    "time_to": "2026-03-13T10:00:00",
+    "status": 2
+  },
+  {
+    "title": "学习Git",
+    "content": "深入理解Git原理",
+    "comment": "看Pro Git",
+    "tag": "学习",
+    "color": "#c0392b",
+    "time_from": "2026-03-13T14:00:00",
+    "time_to": "2026-03-13T16:00:00",
+    "status": 2
+  },
+  {
+    "title": "约会",
+    "content": "和女朋友约会",
+    "comment": "看电影吃饭",
+    "tag": "社交",
+    "color": "#e74c3c",
+    "time_from": "2026-03-13T18:00:00",
+    "time_to": "2026-03-13T22:00:00",
+    "status": 2
+  }
+]
