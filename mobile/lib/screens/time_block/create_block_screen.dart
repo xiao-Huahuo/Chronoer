@@ -5,9 +5,14 @@ import '../../providers/time_block_provider.dart';
 import '../../models/time_block.dart';
 
 class CreateBlockScreen extends StatefulWidget {
-  final TimeBlock? existingBlock; // 如果有值，则是编辑模式
+  final TimeBlock? existingBlock; // 编辑模式
+  final String? initialTag; // 新增：初始标签 (用于从 FAB 快速创建)
 
-  const CreateBlockScreen({super.key, this.existingBlock});
+  const CreateBlockScreen({
+    super.key,
+    this.existingBlock,
+    this.initialTag,
+  });
 
   @override
   State<CreateBlockScreen> createState() => _CreateBlockScreenState();
@@ -33,7 +38,8 @@ class _CreateBlockScreenState extends State<CreateBlockScreen> {
     
     _titleController = TextEditingController(text: block?.title ?? "");
     _contentController = TextEditingController(text: block?.content ?? "");
-    _tagController = TextEditingController(text: block?.tag ?? "");
+    // 优先使用 existingBlock 的 tag，其次使用 initialTag，最后为空
+    _tagController = TextEditingController(text: block?.tag ?? widget.initialTag ?? "");
     
     _startTime = block?.timeFrom ?? DateTime.now();
     _endTime = block?.timeTo ?? DateTime.now().add(const Duration(hours: 1));
@@ -88,8 +94,6 @@ class _CreateBlockScreenState extends State<CreateBlockScreen> {
       bool success;
 
       if (isEditing) {
-        // 编辑模式
-        // 构建更新字典 (只传修改的字段，或者全传也行，后端支持部分更新)
         final updates = {
           'title': _titleController.text,
           'content': _contentController.text,
@@ -102,7 +106,6 @@ class _CreateBlockScreenState extends State<CreateBlockScreen> {
         
         success = await provider.editBlock(widget.existingBlock!.id!, updates);
       } else {
-        // 创建模式
         final newBlock = TimeBlock(
           title: _titleController.text,
           content: _contentController.text,
@@ -156,7 +159,6 @@ class _CreateBlockScreenState extends State<CreateBlockScreen> {
               ),
               const SizedBox(height: 24),
               
-              // 状态选择 (仅编辑模式显示，或者创建时也可以选)
               DropdownButtonFormField<TimeStatus>(
                 value: _selectedStatus,
                 decoration: const InputDecoration(labelText: "状态"),

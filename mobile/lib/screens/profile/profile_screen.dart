@@ -16,87 +16,136 @@ class ProfileScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text("个人中心")),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 32),
-            // 头像区域
-            Center(
-              child: CircleAvatar(
-                radius: 50,
-                backgroundColor: Theme.of(context).primaryColor,
-                child: Text(
-                  user.uname.isNotEmpty ? user.uname[0].toUpperCase() : "U",
-                  style: const TextStyle(fontSize: 40, color: Colors.white),
-                ),
+      // 移除 AppBar，使用自定义 Header
+      body: Column(
+        children: [
+          // 顶部渐变 Header
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(top: 60, bottom: 30),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFD4FF80), Color(0xFF00E2DC), Color(0xFF002059)],
               ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
             ),
-            const SizedBox(height: 16),
-            // 用户名
-            Text(
-              user.uname,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            // 邮箱
-            Text(
-              user.email,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.grey),
-            ),
-            const SizedBox(height: 32),
-
-            // 信息列表
-            _buildInfoTile(Icons.phone, "手机号", user.phone ?? "未绑定"),
-            _buildInfoTile(Icons.access_time, "注册时间", dateFormat.format(user.createdTime)),
-            _buildInfoTile(Icons.login, "上次登录", dateFormat.format(user.lastLogin)),
-            
-            const SizedBox(height: 32),
-            
-            // 退出登录按钮
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text("确认退出?"),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("取消")),
-                          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("退出")),
-                        ],
-                      ),
-                    );
-
-                    if (confirm == true) {
-                      if (!context.mounted) return;
-                      await Provider.of<AuthProvider>(context, listen: false).logout();
-                      // 登出后，AuthWrapper 会自动检测到状态变化并跳转回登录页，无需手动 push
-                    }
-                  },
-                  icon: const Icon(Icons.logout, color: Colors.white),
-                  label: const Text("退出登录", style: TextStyle(color: Colors.white, fontSize: 16)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+            child: Column(
+              children: [
+                // 头像
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.3),
+                  ),
+                  child: CircleAvatar(
+                    radius: 50,
+                    backgroundColor: Colors.white,
+                    child: Text(
+                      user.uname.isNotEmpty ? user.uname[0].toUpperCase() : "U",
+                      style: const TextStyle(fontSize: 40, color: Color(0xFF002059), fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 16),
+                // 用户名
+                Text(
+                  user.uname,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+                const SizedBox(height: 8),
+                // 邮箱
+                Text(
+                  user.email,
+                  style: const TextStyle(fontSize: 14, color: Colors.white70),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          
+          // 信息列表
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                _buildInfoCard(context, [
+                  _buildInfoTile(Icons.phone, "手机号", user.phone ?? "未绑定"),
+                  const Divider(height: 1),
+                  _buildInfoTile(Icons.access_time, "注册时间", dateFormat.format(user.createdTime)),
+                  const Divider(height: 1),
+                  _buildInfoTile(Icons.login, "上次登录", dateFormat.format(user.lastLogin)),
+                ]),
+                
+                const SizedBox(height: 30),
+                
+                // 退出登录按钮
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text("确认退出?"),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("取消")),
+                            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("退出", style: TextStyle(color: Colors.red))),
+                          ],
+                        ),
+                      );
+
+                      if (confirm == true) {
+                        if (!context.mounted) return;
+                        await Provider.of<AuthProvider>(context, listen: false).logout();
+                      }
+                    },
+                    icon: const Icon(Icons.logout, color: Colors.white),
+                    label: const Text("退出登录", style: TextStyle(color: Colors.white, fontSize: 16)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      elevation: 0,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(BuildContext context, List<Widget> children) {
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Colors.grey.withOpacity(0.1), width: 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(children: children),
       ),
     );
   }
 
   Widget _buildInfoTile(IconData icon, String title, String value) {
     return ListTile(
-      leading: Icon(icon, color: Colors.grey),
-      title: Text(title),
-      trailing: Text(value, style: const TextStyle(fontSize: 16)),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF00E2DC).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, color: const Color(0xFF00E2DC), size: 20),
+      ),
+      title: Text(title, style: const TextStyle(fontSize: 14, color: Colors.grey)),
+      trailing: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF002059))),
     );
   }
 }
