@@ -11,18 +11,24 @@ class CreateEventDialog extends StatefulWidget {
   State<CreateEventDialog> createState() => _CreateEventDialogState();
 }
 
-class _CreateEventDialogState extends State<CreateEventDialog> {
+class _CreateEventDialogState extends State<CreateEventDialog> with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
   final _commentController = TextEditingController();
   
   bool _isUnlimited = true;
+  bool _showDetails = false; // 控制详情和备注的显示
   late DateTime _startTime;
   late DateTime _endTime;
   
+  // 统一使用深蓝色 #5858BC
+  final Color _unifiedColor = const Color(0xFF5858BC);
+  // 新建待办和不限时的颜色略微加深 (基于 #00E2DC 加深)
+  final Color _accentColor = const Color(0xFF00C0BA); 
+
   Color _selectedColor = const Color(0xFF5858BC);
-  String _dialogTitle = "新建待办"; // 修改默认标题
+  String _dialogTitle = "新建待办"; 
 
   final List<Color> _presetColors = [
     const Color(0xFF5858BC),
@@ -43,7 +49,7 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
     
     _titleController.addListener(() {
       setState(() {
-        _dialogTitle = _titleController.text.isEmpty ? "新建待办" : _titleController.text; // 修改默认标题
+        _dialogTitle = _titleController.text.isEmpty ? "新建待办" : _titleController.text; 
       });
     });
   }
@@ -123,7 +129,7 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
         title: _titleController.text,
         content: _contentController.text,
         comment: _commentController.text,
-        tag: "待办", // 修改 Tag
+        tag: "待办", 
         color: colorHex,
         timeFrom: _isUnlimited ? null : _startTime,
         timeTo: _isUnlimited ? null : _endTime,
@@ -147,12 +153,13 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
   @override
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('MM-dd HH:mm');
+    final bool isTitleEmpty = _titleController.text.isEmpty;
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
         _dialogTitle, 
-        style: TextStyle(color: _selectedColor, fontWeight: FontWeight.bold),
+        style: TextStyle(color: _accentColor, fontWeight: FontWeight.bold), // 修改标题颜色为加深后的青色
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -162,39 +169,80 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
-                controller: _titleController,
-                keyboardType: TextInputType.text,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: "标题",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-                validator: (v) => v!.isEmpty ? "请输入标题" : null,
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _titleController,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: "标题",
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      ),
+                      validator: (v) => v!.isEmpty ? "请输入标题" : null,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // 更多按钮
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        _showDetails = !_showDetails;
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade400),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        _showDetails ? Icons.expand_less : Icons.more_horiz,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
               
-              TextFormField(
-                controller: _contentController,
-                keyboardType: TextInputType.multiline,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: "详情",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              // 平滑展开详情和备注
+              AnimatedSize(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                child: SizedBox(
+                  // 如果不显示详情，高度为0；否则自适应
+                  height: _showDetails ? null : 0,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _contentController,
+                        keyboardType: TextInputType.multiline,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: "详情",
+                          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _commentController,
+                        decoration: const InputDecoration(
+                          labelText: "备注",
+                          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
-
-              TextFormField(
-                controller: _commentController,
-                decoration: const InputDecoration(
-                  labelText: "备注",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                ),
-              ),
+              
               const SizedBox(height: 12),
               
               Row(
@@ -214,9 +262,9 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
                           height: 20,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _isUnlimited ? _selectedColor : Colors.transparent,
+                            color: _isUnlimited ? _accentColor : Colors.transparent, // 修改勾选框颜色为加深后的青色
                             border: Border.all(
-                              color: _isUnlimited ? _selectedColor : Colors.grey,
+                              color: _isUnlimited ? _accentColor : Colors.grey, // 修改勾选框边框颜色
                               width: 2,
                             ),
                           ),
@@ -248,56 +296,66 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
                 ],
               ),
               
-              if (!_isUnlimited) ...[
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _selectDateTime(true),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
+              // 平滑展开时间选择器
+              AnimatedSize(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                child: SizedBox(
+                  height: !_isUnlimited ? null : 0,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => _selectDateTime(true),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.grey.shade300),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text("开始", style: TextStyle(fontSize: 10, color: Colors.grey)),
+                                    Text(dateFormat.format(_startTime), style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text("开始", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                              Text(dateFormat.format(_startTime), style: const TextStyle(fontWeight: FontWeight.bold)),
-                            ],
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward, size: 16, color: Colors.grey),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => _selectDateTime(false),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.grey.shade300),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text("结束", style: TextStyle(fontSize: 10, color: Colors.grey)),
+                                    Text(dateFormat.format(_endTime), style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward, size: 16, color: Colors.grey),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _selectDateTime(false),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text("结束", style: TextStyle(fontSize: 10, color: Colors.grey)),
-                              Text(dateFormat.format(_endTime), style: const TextStyle(fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -308,9 +366,11 @@ class _CreateEventDialogState extends State<CreateEventDialog> {
           child: const Text("取消", style: TextStyle(color: Colors.grey)),
         ),
         ElevatedButton(
-          onPressed: _save,
+          onPressed: isTitleEmpty ? null : _save, // 标题为空时禁用按钮
           style: ElevatedButton.styleFrom(
-            backgroundColor: _selectedColor,
+            backgroundColor: _unifiedColor, // 恢复为深蓝色 #5858BC
+            disabledBackgroundColor: Colors.grey.shade300, // 禁用时的背景色
+            disabledForegroundColor: Colors.grey.shade500, // 禁用时的文字颜色
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           child: const Text("保存", style: TextStyle(color: Colors.white)),

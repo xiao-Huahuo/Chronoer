@@ -485,6 +485,12 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   }
 
   Widget _buildBlockCircleItem(TimeBlock block) {
+    // 统一使用青色 #00E2DC
+    const unifiedColor = Color(0xFF00E2DC);
+    // 内部文字颜色加深 (深青色)
+    const deepTextColor = Color(0xFF00706D);
+    
+    // 解析日程颜色
     final blockColor = _parseColor(block.color);
     
     return Column(
@@ -494,14 +500,17 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
           height: 60,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0xFF5858BC).withOpacity(0.1),
-            border: Border.all(color: const Color(0xFF5858BC), width: 2),
+            color: unifiedColor.withOpacity(0.1), // 背景色也统一调整为青色淡化
+            border: Border.all(color: unifiedColor, width: 4), // 边框颜色统一
           ),
           child: Center(
             child: Text(
-              block.tag.isNotEmpty ? block.tag[0] : "?",
-              style: TextStyle(
-                color: blockColor,
+              // 修改逻辑：优先使用标题的第一个字，如果标题为空则使用 tag 的第一个字，都为空显示 "?"
+              block.title.isNotEmpty 
+                  ? block.title[0] 
+                  : (block.tag.isNotEmpty ? block.tag[0] : "?"),
+              style: const TextStyle(
+                color: deepTextColor, // 字体颜色加深
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
               ),
@@ -521,9 +530,24 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             color: block.status.color.withOpacity(0.1),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Text(
-            block.status.label,
-            style: TextStyle(fontSize: 9, color: block.status.color),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 新增：小圆点，显示日程颜色
+              Container(
+                width: 6,
+                height: 6,
+                margin: const EdgeInsets.only(right: 4),
+                decoration: BoxDecoration(
+                  color: blockColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              Text(
+                block.status.label,
+                style: TextStyle(fontSize: 9, color: block.status.color),
+              ),
+            ],
           ),
         ),
       ],
