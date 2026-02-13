@@ -15,42 +15,33 @@ class TimeBlockListScreen extends StatefulWidget {
   State<TimeBlockListScreen> createState() => _TimeBlockListScreenState();
 }
 
+const List<String> _kSearchHints = [
+  "点击搜索日程",
+  "近期有哪些计划?",
+  "取包裹",
+];
+
 class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   double _scrollOffset = 0.0;
-  Timer? _searchHintTimer;
-  int _searchHintIndex = 0;
-  final List<String> _searchHints = [
-    "点击搜索日程",
-    "近期有哪些计划?",
-    "取包裹",
-  ];
+  
+  final Stream<int> _hintStream = Stream.periodic(const Duration(seconds: 3), (count) {
+    return count % _kSearchHints.length;
+  }).asBroadcastStream();
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
-    });
-    
-    _startSearchHintAnimation();
-  }
-
-  void _startSearchHintAnimation() {
-    _searchHintTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      if (mounted) {
-        setState(() {
-          _searchHintIndex = (_searchHintIndex + 1) % _searchHints.length;
-        });
-      }
     });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
-    _searchHintTimer?.cancel();
     super.dispose();
   }
 
@@ -86,13 +77,11 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     final statusBarHeight = MediaQuery.of(context).padding.top;
     final parallaxOffset = -_scrollOffset * 0.8;
     
-    // 计算固定背景的高度：状态栏 + 顶部间距 + 搜索框一半
     final fixedBackgroundHeight = statusBarHeight + 16 + 16; 
 
     return Scaffold(
       body: Stack(
         children: [
-          // 1. 滚动背景 (底层)
           Positioned(
             top: parallaxOffset,
             left: 0,
@@ -112,7 +101,6 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             ),
           ),
 
-          // 2. 固定背景 (上层)
           Positioned(
             top: 0,
             left: 0,
@@ -120,7 +108,6 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             child: ClipRect(
               child: Align(
                 alignment: Alignment.topCenter,
-                // 动态计算 heightFactor
                 heightFactor: fixedBackgroundHeight / (screenHeight * 0.35),
                 child: Container(
                   height: screenHeight * 0.35,
@@ -136,7 +123,6 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             ),
           ),
           
-          // 3. 内容
           SafeArea(
             child: Column(
               children: [
@@ -334,22 +320,50 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
           children: [
             const SizedBox(width: 16),
             Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 500),
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  return SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0.0, 1.0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
+              child: StreamBuilder<int>(
+                stream: _hintStream,
+                initialData: 0,
+                builder: (context, snapshot) {
+                  final index = snapshot.data ?? 0;
+                  return AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 500),
+                    transitionBuilder: (Widget child, Animation<double> animation) {
+                      // 进场：从下往上 (0, 1) -> (0, 0)
+                      final inAnimation = Tween<Offset>(
+                        begin: const Offset(0.0, 1.0),
+                        end: Offset.zero,
+                      ).animate(animation);
+                      
+                      // 退场：从中间往上 (0, 0) -> (0, -1)
+                      // 注意：退场时 animation 是从 1 到 0。
+                      // 我们需要一个从 0 到 -1 的动画，当 animation 从 1 到 0 时播放。
+                      // Tween(begin: (0, -1), end: (0, 0))
+                      final outAnimation = Tween<Offset>(
+                        begin: const Offset(0.0, -1.0),
+                        end: Offset.zero,
+                      ).animate(animation);
+
+                      if (child.key == ValueKey<int>(index)) {
+                        // 新元素进场
+                        return SlideTransition(
+                          position: inAnimation,
+                          child: FadeTransition(opacity: animation, child: child),
+                        );
+                      } else {
+                        // 旧元素退场
+                        return SlideTransition(
+                          position: outAnimation,
+                          child: FadeTransition(opacity: animation, child: child),
+                        );
+                      }
+                    },
+                    child: Text(
+                      _kSearchHints[index],
+                      key: ValueKey<int>(index),
+                      style: const TextStyle(color: Colors.grey),
+                    ),
                   );
                 },
-                child: Text(
-                  _searchHints[_searchHintIndex],
-                  key: ValueKey<int>(_searchHintIndex),
-                  style: const TextStyle(color: Colors.grey),
-                ),
               ),
             ),
             Container(

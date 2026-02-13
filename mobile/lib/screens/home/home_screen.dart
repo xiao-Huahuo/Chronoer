@@ -53,7 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
         children: pages,
       ),
       
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      // 使用自定义的 Location，忽略 SnackBar
+      floatingActionButtonLocation: const FixedCenterDockedFabLocation(),
       floatingActionButton: Transform.translate(
         offset: const Offset(0, 20),
         child: ExpandableFab(
@@ -102,7 +103,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildTabItem(int index, IconData icon) {
     final isSelected = _currentIndex == index;
-    // 恢复为图标变色
     final color = isSelected ? const Color(0xFF00E2DC) : Colors.grey;
     
     return InkWell(
@@ -113,5 +113,18 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Icon(icon, color: color, size: 26),
       ),
     );
+  }
+}
+
+// 自定义 FAB 位置，不避让 SnackBar
+class FixedCenterDockedFabLocation extends FloatingActionButtonLocation {
+  const FixedCenterDockedFabLocation();
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
+    final double fabX = (scaffoldGeometry.scaffoldSize.width - scaffoldGeometry.floatingActionButtonSize.width) / 2.0;
+    // contentBottom 是 BottomNavigationBar 的顶部位置
+    final double fabY = scaffoldGeometry.contentBottom - scaffoldGeometry.floatingActionButtonSize.height / 2.0;
+    return Offset(fabX, fabY);
   }
 }
