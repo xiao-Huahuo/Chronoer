@@ -11,8 +11,9 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 180  #token有效期为180min (3小时)
 #####################
 
 
-# 创建一个密码上下文，配置使用 bcrypt 算法
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# 尝试更换哈希算法，解决 bcrypt 可能的兼容性问题
+# 使用 pbkdf2_sha256，它是纯 Python 支持良好的算法
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 # 加密密码
 def get_password_hash(password: str) -> str:

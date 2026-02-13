@@ -14,9 +14,10 @@ router=APIRouter()
 #创建时间块
 @router.post(path="/",response_model=TimeBlockRead)
 def create_time_block(time_in:TimeBlockCreate,current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
-    # 如果截止时间早于或等于开始时间，自动设为开始时间后1小时
-    if time_in.time_to <= time_in.time_from:
-        time_in.time_to = time_in.time_from + timedelta(hours=1)
+    # 修正：检查时间是否为空
+    if time_in.time_from and time_in.time_to:
+        if time_in.time_to <= time_in.time_from:
+            time_in.time_to = time_in.time_from + timedelta(hours=1)
 
     #关联用户
     time_block_db=TimeBlock.model_validate(time_in,update={"uid":current_user.uid})
@@ -28,7 +29,6 @@ def create_time_block(time_in:TimeBlockCreate,current_user:User=Depends(get_curr
 
 
 #查询时间块
-#5个查询方法: id查询+标题查询+标签查询+状态查询+时间区间查询
 @router.get("/search",response_model=List[TimeBlockRead])
 def get_time_blocks(
     session:Session=Depends(get_session),
@@ -43,16 +43,13 @@ def get_time_blocks(
 
 ):
     # === 惰性更新逻辑 (Lazy Update) ===
-    # 定义：在返回数据前，先检查并更新已过期的任务状态
-    # 逻辑：查找所有属于当前用户、状态为 ONGOING 且 截止时间 < 当前时间 的任务，
-    #       将其状态更新为 TIMEOUT。
-    # 前端刷新页面时调用查询接口
     now = datetime.now()
     
     statement_update = (
         update(TimeBlock)
         .where(TimeBlock.uid == current_user.uid)
         .where(TimeBlock.status == TimeStatus.ONGOING)
+        .where(TimeBlock.time_to != None) # 修正：只更新有截止时间的任务
         .where(TimeBlock.time_to < now)
         .values(status=TimeStatus.TIMEOUT)
     )
@@ -78,8 +75,8 @@ def get_time_blocks(
     if end_time:
         statement = statement.where(TimeBlock.time_to <= end_time)
 
-    #按时间进行最终排序
-    statement=statement.order_by(TimeBlock.time_from.desc())
+    #按时间进行最终排序 (注意：time_from 可能为空，NULLs LAST)
+    statement=statement.order_by(TimeBlock.time_from.desc().nulls_last())
     #执行查询
     return session.exec(statement).all()
 
@@ -179,8 +176,10 @@ def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends
 def create_time_block_batch(times_in:List[TimeBlockCreate],current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
     time_blocks_db=[TimeBlock.model_validate(time,update={"uid":current_user.uid}) for time in times_in]
     for time in time_blocks_db:
-        if time.time_to<=time.time_from:
-            time.time_to=time.time_from+timedelta(hours=1)
+        # 修正：检查时间是否为空
+        if time.time_from and time.time_to:
+            if time.time_to<=time.time_from:
+                time.time_to=time.time_from+timedelta(hours=1)
     session.add_all(time_blocks_db)
     session.commit()
     for time in time_blocks_db:

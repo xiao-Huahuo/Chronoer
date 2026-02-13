@@ -5,8 +5,9 @@ from datetime import datetime
 from sqlmodel import SQLModel,Field,Relationship
 
 class TimeBlockBase(SQLModel):
-    time_from:datetime=Field(default_factory=datetime.now) #起始时间
-    time_to:datetime=Field(default_factory=datetime.now) #截止时间
+    # 起止时间Optional，允许为空,表示不限时事件或无限计划
+    time_from: Optional[datetime] = Field(default=None) 
+    time_to: Optional[datetime] = Field(default=None) 
     title:str #块标题
     content:str #块内容
     comment:str  #注释

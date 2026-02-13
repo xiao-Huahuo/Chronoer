@@ -28,9 +28,9 @@ class TimeBlock {
   final String content;
   final String comment;
   final String tag;
-  final String color; // Hex string like "#FF0000"
-  final DateTime timeFrom;
-  final DateTime timeTo;
+  final String color;
+  final DateTime? timeFrom; // 允许为空
+  final DateTime? timeTo;   // 允许为空
   final TimeStatus status;
 
   TimeBlock({
@@ -41,8 +41,8 @@ class TimeBlock {
     required this.comment,
     required this.tag,
     required this.color,
-    required this.timeFrom,
-    required this.timeTo,
+    this.timeFrom, // 可选
+    this.timeTo,   // 可选
     required this.status,
   });
 
@@ -55,8 +55,9 @@ class TimeBlock {
       comment: json['comment'] ?? '',
       tag: json['tag'] ?? '',
       color: json['color'] ?? '#FFFFFF',
-      timeFrom: DateTime.parse(json['time_from']),
-      timeTo: DateTime.parse(json['time_to']),
+      // 解析可能为空的时间
+      timeFrom: json['time_from'] != null ? DateTime.parse(json['time_from']) : null,
+      timeTo: json['time_to'] != null ? DateTime.parse(json['time_to']) : null,
       status: TimeStatus.fromValue(json['status'] ?? 0),
     );
   }
@@ -68,13 +69,13 @@ class TimeBlock {
       'comment': comment,
       'tag': tag,
       'color': color,
-      'time_from': timeFrom.toIso8601String(),
-      'time_to': timeTo.toIso8601String(),
+      // 序列化可能为空的时间
+      'time_from': timeFrom?.toIso8601String(),
+      'time_to': timeTo?.toIso8601String(),
       'status': status.value,
     };
   }
   
-  // 用于复制并修改对象 (Immutability)
   TimeBlock copyWith({
     String? title,
     String? content,

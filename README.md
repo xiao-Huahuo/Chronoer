@@ -39,6 +39,7 @@ Chronoer/
 ##### 移动端
 采用**Feature-first (按功能分层)** + **MVVM (Model-View-ViewModel)** 的架构.
 主色系采用: #d4ff80 - #00e2dc - #002059的渐变青黄色系.
+以及晶蓝色#5858BC.
 ```shell
 Chronoer/mobile/lib/
 ├── main.dart                # 入口文件 (配置 Theme, Route, Provider)

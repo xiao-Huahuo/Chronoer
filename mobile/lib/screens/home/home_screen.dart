@@ -6,6 +6,7 @@ import '../time_block/create_block_screen.dart';
 import '../profile/profile_screen.dart';
 import '../stats/stats_screen.dart';
 import 'widgets/expandable_fab.dart';
+import 'widgets/create_event_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,15 +24,28 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _handleCreate(String type) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => CreateBlockScreen(initialTag: type),
-      ),
-    ).then((_) {
-      Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
-    });
+  void _handleCreate(String type) async {
+    if (type == "待办") { // 修改判断条件
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (context) => const CreateEventDialog(),
+      );
+      
+      if (result == true) {
+        if (!mounted) return;
+        Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("待办已创建")));
+      }
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CreateBlockScreen(initialTag: type),
+        ),
+      ).then((_) {
+        Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
+      });
+    }
   }
 
   @override
@@ -48,62 +62,80 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
-      ),
-      
-      // 使用自定义的 Location，忽略 SnackBar
-      floatingActionButtonLocation: const FixedCenterDockedFabLocation(),
-      floatingActionButton: Transform.translate(
-        offset: const Offset(0, 20),
-        child: ExpandableFab(
-          distance: 100.0,
-          children: [
-            ActionButton(
-              onPressed: () => _handleCreate("事件"),
-              icon: const Icon(Icons.event),
-              label: "事件",
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 60),
+            child: IndexedStack(
+              index: _currentIndex,
+              children: pages,
             ),
-            ActionButton(
-              onPressed: () => _handleCreate("计划"),
-              icon: const Icon(Icons.flag),
-              label: "计划",
-            ),
-            ActionButton(
-              onPressed: () => _handleCreate("课程"),
-              icon: const Icon(Icons.school),
-              label: "课程",
-            ),
-          ],
-        ),
-      ),
-      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-      
-      bottomNavigationBar: BottomAppBar(
-        color: Colors.white,
-        elevation: 10,
-        padding: EdgeInsets.zero,
-        child: SizedBox(
-          height: 40,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildTabItem(0, Icons.calendar_today),
-              _buildTabItem(1, Icons.school),
-              const SizedBox(width: 48),
-              _buildTabItem(2, Icons.pie_chart),
-              _buildTabItem(3, Icons.person),
-            ],
           ),
-        ),
+          
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 60,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildTabItem(0, Icons.calendar_today),
+                  _buildTabItem(1, Icons.school),
+                  const SizedBox(width: 48),
+                  _buildTabItem(2, Icons.pie_chart),
+                  _buildTabItem(3, Icons.person),
+                ],
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 0, 
+            left: 0,
+            right: 0,
+            child: Center(
+              child: ExpandableFab(
+                distance: 100.0,
+                children: [
+                  ActionButton(
+                    onPressed: () => _handleCreate("待办"), // 修改文案
+                    icon: const Icon(Icons.event),
+                    label: "待办", // 修改文案
+                  ),
+                  ActionButton(
+                    onPressed: () => _handleCreate("计划"),
+                    icon: const Icon(Icons.flag),
+                    label: "计划",
+                  ),
+                  ActionButton(
+                    onPressed: () => _handleCreate("课程"),
+                    icon: const Icon(Icons.school),
+                    label: "课程",
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildTabItem(int index, IconData icon) {
     final isSelected = _currentIndex == index;
-    final color = isSelected ? const Color(0xFF00E2DC) : Colors.grey;
+    final color = isSelected ? const Color(0xFF5858BC) : Colors.grey;
     
     return InkWell(
       onTap: () => _onTabTapped(index),
@@ -113,18 +145,5 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Icon(icon, color: color, size: 26),
       ),
     );
-  }
-}
-
-// 自定义 FAB 位置，不避让 SnackBar
-class FixedCenterDockedFabLocation extends FloatingActionButtonLocation {
-  const FixedCenterDockedFabLocation();
-
-  @override
-  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
-    final double fabX = (scaffoldGeometry.scaffoldSize.width - scaffoldGeometry.floatingActionButtonSize.width) / 2.0;
-    // contentBottom 是 BottomNavigationBar 的顶部位置
-    final double fabY = scaffoldGeometry.contentBottom - scaffoldGeometry.floatingActionButtonSize.height / 2.0;
-    return Offset(fabX, fabY);
   }
 }

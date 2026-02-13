@@ -54,26 +54,43 @@ class _ExpandableFabState extends State<ExpandableFab> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
+    // 始终保持足够大的尺寸，以便容纳展开的子按钮
+    // 只要不设置背景色和点击事件，空白区域应该是可以穿透的
+    const double size = 250.0;
+
     return SizedBox(
-      width: 80.0,
-      height: 80.0,
+      width: size,
+      height: size,
       child: Stack(
-        alignment: Alignment.center,
+        alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
         children: [
-          // 白色底盘
-          Container(
-            width: 80.0,
-            height: 80.0,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
+          // 子按钮
+          ..._buildExpandingActionButtons(),
+          
+          // 主按钮和底盘
+          Positioned(
+            bottom: 0,
+            child: SizedBox(
+              width: 80.0,
+              height: 80.0,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 80.0,
+                    height: 80.0,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  _buildTapToCloseFab(),
+                  _buildTapToOpenFab(),
+                ],
+              ),
             ),
           ),
-          
-          _buildTapToCloseFab(),
-          ..._buildExpandingActionButtons(),
-          _buildTapToOpenFab(),
         ],
       ),
     );
@@ -94,7 +111,7 @@ class _ExpandableFabState extends State<ExpandableFab> with SingleTickerProvider
               padding: const EdgeInsets.all(12.0),
               child: Icon(
                 Icons.close,
-                color: Theme.of(context).primaryColor,
+                color: const Color(0xFF5858BC),
                 size: 28,
               ),
             ),
@@ -127,11 +144,6 @@ class _ExpandableFabState extends State<ExpandableFab> with SingleTickerProvider
       ignoring: _open,
       child: AnimatedContainer(
         transformAlignment: Alignment.center,
-        transform: Matrix4.diagonal3Values(
-          _open ? 0.7 : 1.0,
-          _open ? 0.7 : 1.0,
-          1.0,
-        ),
         duration: const Duration(milliseconds: 250),
         curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
         child: AnimatedOpacity(
@@ -141,13 +153,13 @@ class _ExpandableFabState extends State<ExpandableFab> with SingleTickerProvider
           child: RawMaterialButton(
             onPressed: _toggle,
             shape: const CircleBorder(),
-            fillColor: const Color(0xFF00B5B0), // 深青色
+            fillColor: const Color(0xFF5858BC),
             elevation: 0,
             constraints: const BoxConstraints.tightFor(
               width: 64.0,
               height: 64.0,
             ),
-            child: const Icon(Icons.add, size: 32, color: Colors.white), // 白色图标
+            child: const Icon(Icons.add, size: 32, color: Colors.white),
           ),
         ),
       ),
@@ -155,7 +167,6 @@ class _ExpandableFabState extends State<ExpandableFab> with SingleTickerProvider
   }
 }
 
-// ... 其他类保持不变
 class _ExpandingActionButton extends StatelessWidget {
   final double directionInDegrees;
   final double maxDistance;
@@ -178,9 +189,16 @@ class _ExpandingActionButton extends StatelessWidget {
           directionInDegrees * (math.pi / 180.0),
           progress.value * maxDistance,
         );
-        return Transform.translate(
-          offset: offset,
-          child: child,
+        return Positioned(
+          bottom: 40 + -offset.dy - 30, 
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Transform.translate(
+              offset: Offset(offset.dx, 0),
+              child: child,
+            ),
+          ),
         );
       },
       child: FadeTransition(
@@ -205,19 +223,18 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Material(
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
-          color: theme.colorScheme.secondary,
+          color: const Color(0xFF5858BC),
           elevation: 0,
           child: IconButton(
             onPressed: onPressed,
             icon: icon,
-            color: theme.colorScheme.onSecondary,
+            color: Colors.white,
           ),
         ),
         const SizedBox(height: 4),

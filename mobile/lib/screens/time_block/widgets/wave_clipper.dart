@@ -5,13 +5,11 @@ class WaveClipper extends CustomClipper<Path> {
   Path getClip(Size size) {
     var path = Path();
     
-    // 起点抬高
-    path.lineTo(0, size.height - 80); 
+    // 恢复最初的浅波浪
+    path.lineTo(0, size.height - 40); 
     
-    // 控制点抬高
-    var controlPoint = Offset(size.width / 2, size.height - 20); 
-    // 终点抬高
-    var endPoint = Offset(size.width, size.height - 80);
+    var controlPoint = Offset(size.width / 2, size.height); 
+    var endPoint = Offset(size.width, size.height - 40);
     
     path.quadraticBezierTo(
       controlPoint.dx,

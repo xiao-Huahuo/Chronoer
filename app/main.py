@@ -2,14 +2,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.core.database import create_db_and_tables
 from app.api.routes import user as user_router,login,time_block,stats
-
-
+from app.services.db_init import init_db_data
 
 # 定义生命周期管理器
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # 应用启动前执行：创建数据库表
     create_db_and_tables()
+    # 初始化管理员和初始数据
+    init_db_data()
     yield
     # 应用关闭后执行：这里暂时没有清理工作
 

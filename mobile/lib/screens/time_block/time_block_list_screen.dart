@@ -19,11 +19,16 @@ const List<String> _kSearchHints = [
   "点击搜索日程",
   "近期有哪些计划?",
   "取包裹",
+  "去运动",
+  "看电影",
 ];
 
 class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final ScrollController _scrollController = ScrollController();
   double _scrollOffset = 0.0;
+  bool _isExpanded = false;
+  final GlobalKey _circleSectionKey = GlobalKey();
   
   final Stream<int> _hintStream = Stream.periodic(const Duration(seconds: 3), (count) {
     return count % _kSearchHints.length;
@@ -34,6 +39,12 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     
+    _scrollController.addListener(() {
+      setState(() {
+        _scrollOffset = _scrollController.offset;
+      });
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
     });
@@ -42,6 +53,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   @override
   void dispose() {
     _tabController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -71,17 +83,38 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     );
   }
 
+  Future<void> _toggleExpand() async {
+    if (_isExpanded) {
+      const double targetOffset = 192.0;
+      if (_scrollController.offset > targetOffset) {
+        await _scrollController.animateTo(
+          targetOffset,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      }
+    }
+    
+    setState(() {
+      _isExpanded = !_isExpanded;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final statusBarHeight = MediaQuery.of(context).padding.top;
-    final parallaxOffset = -_scrollOffset * 0.8;
     
-    final fixedBackgroundHeight = statusBarHeight + 16 + 16; 
+    final parallaxOffset = -_scrollOffset * 0.8; 
+    
+    final double bgHeight = screenHeight * 0.45;
+    
+    final fixedBackgroundHeight = statusBarHeight + 64 + 16; 
 
     return Scaffold(
       body: Stack(
         children: [
+          // 1. 滚动背景 (底层)
           Positioned(
             top: parallaxOffset,
             left: 0,
@@ -89,11 +122,12 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             child: ClipPath(
               clipper: WaveClipper(),
               child: Container(
-                height: screenHeight * 0.35,
+                height: bgHeight,
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
+                    begin: Alignment.topLeft, // 恢复斜向渐变
+                    end: Alignment.bottomRight,
+                    // 恢复主色系渐变 (青黄色系)
                     colors: [Color(0xFFD4FF80), Color(0xFF00E2DC), Color(0xFF002059)],
                   ),
                 ),
@@ -101,6 +135,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             ),
           ),
 
+          // 2. 固定背景 (上层)
           Positioned(
             top: 0,
             left: 0,
@@ -108,13 +143,14 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             child: ClipRect(
               child: Align(
                 alignment: Alignment.topCenter,
-                heightFactor: fixedBackgroundHeight / (screenHeight * 0.35),
+                heightFactor: fixedBackgroundHeight / bgHeight,
                 child: Container(
-                  height: screenHeight * 0.35,
+                  height: bgHeight,
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
+                      begin: Alignment.topLeft, // 恢复斜向渐变
+                      end: Alignment.bottomRight,
+                      // 恢复主色系渐变
                       colors: [Color(0xFFD4FF80), Color(0xFF00E2DC), Color(0xFF002059)],
                     ),
                   ),
@@ -129,73 +165,68 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                 _buildSearchBox(),
                 
                 Expanded(
-                  child: NotificationListener<ScrollUpdateNotification>(
-                    onNotification: (notification) {
-                      setState(() {
-                        _scrollOffset = notification.metrics.pixels;
-                      });
-                      return false;
+                  child: Consumer<TimeBlockProvider>(
+                    builder: (context, provider, child) {
+                      if (provider.isLoading && provider.blocks.isEmpty) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (provider.errorMessage != null) {
+                        return Center(child: Text('出错了: ${provider.errorMessage}'));
+                      }
+                      
+                      return CustomScrollView(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 16.0),
+                              child: AnimatedBuilder(
+                                animation: _tabController,
+                                builder: (context, child) {
+                                  return TabBar(
+                                    controller: _tabController,
+                                    indicator: const UnderlineTabIndicator(
+                                      borderSide: BorderSide(color: Colors.white, width: 2.0),
+                                      insets: EdgeInsets.symmetric(horizontal: 40.0),
+                                    ),
+                                    dividerColor: Colors.transparent,
+                                    labelPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                    isScrollable: false,
+                                    tabs: [
+                                      _buildTab("总览", Icons.dashboard_rounded, 0),
+                                      _buildTab("待办", Icons.event_note_rounded, 1),
+                                      _buildTab("计划", Icons.flag_rounded, 2),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          
+                          SliverToBoxAdapter(
+                            child: Container(
+                              height: 80,
+                              margin: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                              ),
+                              child: const Center(child: Text("附属功能区", style: TextStyle(color: Colors.grey))),
+                            ),
+                          ),
+                          
+                          SliverToBoxAdapter(
+                            child: _buildCircleSection(provider.blocks),
+                          ),
+                          
+                          _buildMediaGridSliver(),
+                          
+                          const SliverToBoxAdapter(child: SizedBox(height: 80)),
+                        ],
+                      );
                     },
-                    child: Consumer<TimeBlockProvider>(
-                      builder: (context, provider, child) {
-                        if (provider.isLoading && provider.blocks.isEmpty) {
-                          return const Center(child: CircularProgressIndicator());
-                        }
-                        if (provider.errorMessage != null) {
-                          return Center(child: Text('出错了: ${provider.errorMessage}'));
-                        }
-                        
-                        return CustomScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          slivers: [
-                            SliverToBoxAdapter(
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 16.0),
-                                child: AnimatedBuilder(
-                                  animation: _tabController,
-                                  builder: (context, child) {
-                                    return TabBar(
-                                      controller: _tabController,
-                                      indicator: const UnderlineTabIndicator(
-                                        borderSide: BorderSide(color: Colors.white, width: 2.0),
-                                        insets: EdgeInsets.symmetric(horizontal: 40.0),
-                                      ),
-                                      dividerColor: Colors.transparent,
-                                      labelPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                      isScrollable: false,
-                                      tabs: [
-                                        _buildTab("总览", Icons.dashboard_rounded, 0),
-                                        _buildTab("事件", Icons.event_note_rounded, 1),
-                                        _buildTab("计划", Icons.flag_rounded, 2),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                            
-                            SliverToBoxAdapter(
-                              child: Container(
-                                height: 80,
-                                margin: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: Colors.grey.withOpacity(0.1)),
-                                ),
-                                child: const Center(child: Text("附属功能区", style: TextStyle(color: Colors.grey))),
-                              ),
-                            ),
-                            
-                            SliverToBoxAdapter(
-                              child: _buildCircleSection(provider.blocks),
-                            ),
-                            
-                            _buildMediaGridSliver(),
-                          ],
-                        );
-                      },
-                    ),
                   ),
                 ),
               ],
@@ -207,49 +238,127 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   }
 
   Widget _buildCircleSection(List<TimeBlock> blocks) {
-    const double itemHeight = 120;
-    const double sectionHeight = itemHeight * 2 + 16;
+    // 根据 Tab 过滤数据
+    List<TimeBlock> filteredBlocks = blocks;
+    if (_tabController.index == 1) {
+      filteredBlocks = blocks.where((b) => b.tag == "待办" || b.tag == "事件").toList();
+    } else if (_tabController.index == 2) {
+      filteredBlocks = blocks.where((b) => b.tag == "计划").toList();
+    }
 
-    return Container(
-      height: sectionHeight,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          )
-        ],
-      ),
-      child: Stack(
-        children: [
-          GridView.builder(
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-              childAspectRatio: 0.6,
-            ),
-            itemCount: blocks.length > 8 ? 8 : blocks.length,
-            itemBuilder: (context, index) {
-              return _buildBlockCircleItem(blocks[index]);
-            },
+    final sortedBlocks = List<TimeBlock>.from(filteredBlocks);
+    sortedBlocks.sort((a, b) {
+      int getPriority(TimeStatus status) {
+        if (status == TimeStatus.planning) return 0;
+        if (status == TimeStatus.timeout) return 1;
+        return 2;
+      }
+      return getPriority(a.status).compareTo(getPriority(b.status));
+    });
+
+    final int displayCount = _isExpanded ? sortedBlocks.length : (sortedBlocks.length > 8 ? 8 : sortedBlocks.length);
+    final bool showExpandButton = sortedBlocks.length > 8;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double gridWidth = constraints.maxWidth - 32 - 32;
+        final double itemWidth = (gridWidth - 48) / 4;
+        final double itemHeight = itemWidth / 0.8; 
+        
+        const double mainAxisSpacing = 4.0;
+        
+        const double topPadding = 32.0; 
+        const double bottomPadding = 16.0;
+        const double buttonHeight = 30.0; 
+        const double totalPadding = topPadding + bottomPadding + buttonHeight;
+
+        final int rowCount = (displayCount / 4).ceil();
+        
+        final double contentHeight = rowCount * itemHeight + (rowCount > 0 ? (rowCount - 1) * mainAxisSpacing : 0);
+        final double expandedHeight = contentHeight + totalPadding - 2;
+        
+        final int collapsedRows = rowCount <= 1 ? 1 : 2;
+        final double collapsedContentHeight = collapsedRows * itemHeight + (collapsedRows > 0 ? (collapsedRows - 1) * mainAxisSpacing : 0);
+        final double collapsedHeight = collapsedContentHeight + totalPadding - 2;
+
+        final double targetHeight = _isExpanded ? expandedHeight : collapsedHeight;
+
+        return AnimatedContainer(
+          key: _circleSectionKey,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          height: targetHeight,
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
+              )
+            ],
           ),
-          Positioned(
-            top: 0,
-            right: 0,
-            child: TextButton(
-              onPressed: () {},
-              child: const Text("显示全部 >", style: TextStyle(color: Colors.grey)),
-            ),
+          clipBehavior: Clip.hardEdge, 
+          child: Stack(
+            children: [
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 32, 16, 16 + buttonHeight), 
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 4, 
+                  childAspectRatio: 0.8,
+                ),
+                itemCount: displayCount,
+                itemBuilder: (context, index) {
+                  return _buildBlockCircleItem(sortedBlocks[index]);
+                },
+              ),
+              if (showExpandButton) ...[
+                Positioned(
+                  bottom: 4,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: InkWell(
+                      onTap: _toggleExpand,
+                      borderRadius: BorderRadius.circular(15),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(
+                          _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                          color: Colors.grey,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 4,
+                  right: 16,
+                  child: TextButton(
+                    onPressed: _toggleExpand,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(50, 20),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      _isExpanded ? "回到预览 <" : "显示全部 >",
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -267,7 +376,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
           (BuildContext context, int index) {
             return _buildMediaCard(index);
           },
-          childCount: 20,
+          childCount: 50,
         ),
       ),
     );
@@ -328,29 +437,22 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                   return AnimatedSwitcher(
                     duration: const Duration(milliseconds: 500),
                     transitionBuilder: (Widget child, Animation<double> animation) {
-                      // 进场：从下往上 (0, 1) -> (0, 0)
                       final inAnimation = Tween<Offset>(
                         begin: const Offset(0.0, 1.0),
                         end: Offset.zero,
                       ).animate(animation);
                       
-                      // 退场：从中间往上 (0, 0) -> (0, -1)
-                      // 注意：退场时 animation 是从 1 到 0。
-                      // 我们需要一个从 0 到 -1 的动画，当 animation 从 1 到 0 时播放。
-                      // Tween(begin: (0, -1), end: (0, 0))
                       final outAnimation = Tween<Offset>(
                         begin: const Offset(0.0, -1.0),
                         end: Offset.zero,
                       ).animate(animation);
 
                       if (child.key == ValueKey<int>(index)) {
-                        // 新元素进场
                         return SlideTransition(
                           position: inAnimation,
                           child: FadeTransition(opacity: animation, child: child),
                         );
                       } else {
-                        // 旧元素退场
                         return SlideTransition(
                           position: outAnimation,
                           child: FadeTransition(opacity: animation, child: child),
@@ -383,6 +485,8 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   }
 
   Widget _buildBlockCircleItem(TimeBlock block) {
+    final blockColor = _parseColor(block.color);
+    
     return Column(
       children: [
         Container(
@@ -390,37 +494,36 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
           height: 60,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: _parseColor(block.color).withOpacity(0.2),
-            border: Border.all(color: _parseColor(block.color), width: 2),
+            color: const Color(0xFF5858BC).withOpacity(0.1),
+            border: Border.all(color: const Color(0xFF5858BC), width: 2),
           ),
           child: Center(
             child: Text(
               block.tag.isNotEmpty ? block.tag[0] : "?",
               style: TextStyle(
-                color: _parseColor(block.color),
+                color: blockColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 2),
         Text(
           block.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 4),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
           decoration: BoxDecoration(
             color: block.status.color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
             block.status.label,
-            style: TextStyle(fontSize: 10, color: block.status.color),
+            style: TextStyle(fontSize: 9, color: block.status.color),
           ),
         ),
       ],

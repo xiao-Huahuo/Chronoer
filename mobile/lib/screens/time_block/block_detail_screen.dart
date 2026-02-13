@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../models/time_block.dart';
 import '../../providers/time_block_provider.dart';
-import 'create_block_screen.dart'; // 复用创建页作为编辑页
+import 'create_block_screen.dart';
 
 class BlockDetailScreen extends StatelessWidget {
   final TimeBlock block;
@@ -21,7 +21,6 @@ class BlockDetailScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.edit),
             onPressed: () {
-              // 跳转到编辑页
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -41,7 +40,6 @@ class BlockDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 标题
             Text(
               block.title,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -51,21 +49,26 @@ class BlockDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             
-            // 状态标签
             _buildStatusChip(block.status),
             const SizedBox(height: 24),
 
-            // 时间
-            _buildInfoRow(Icons.access_time, "开始时间", dateFormat.format(block.timeFrom)),
+            // 处理时间为空的情况
+            _buildInfoRow(
+              Icons.access_time, 
+              "开始时间", 
+              block.timeFrom != null ? dateFormat.format(block.timeFrom!) : "不限时"
+            ),
             const SizedBox(height: 12),
-            _buildInfoRow(Icons.access_time_filled, "结束时间", dateFormat.format(block.timeTo)),
+            _buildInfoRow(
+              Icons.access_time_filled, 
+              "结束时间", 
+              block.timeTo != null ? dateFormat.format(block.timeTo!) : "不限时"
+            ),
             const SizedBox(height: 24),
 
-            // 标签
             _buildInfoRow(Icons.tag, "标签", block.tag.isEmpty ? "无" : block.tag),
             const SizedBox(height: 24),
 
-            // 内容
             const Text("内容详情", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 8),
             Container(
@@ -83,7 +86,6 @@ class BlockDetailScreen extends StatelessWidget {
             
             const SizedBox(height: 24),
             
-            // 备注
             if (block.comment.isNotEmpty) ...[
               const Text("备注", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 8),
@@ -138,7 +140,7 @@ class BlockDetailScreen extends StatelessWidget {
       if (!context.mounted) return;
       await Provider.of<TimeBlockProvider>(context, listen: false).removeBlock(block.id!);
       if (context.mounted) {
-        Navigator.pop(context); // 退出详情页
+        Navigator.pop(context);
       }
     }
   }
