@@ -27,7 +27,13 @@ class ProfileScreen extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFD4FF80), Color(0xFF00E2DC), Color(0xFF002059)],
+                colors: [
+                  Color(0xFFE0F7FA), // 极浅青蓝 (Cyan 50)
+                  Color(0xFF87CEFA), // 浅蓝色 (LightSkyBlue)
+                  Color(0xFF5858BC), // 晶蓝色 (Crystal Blue)
+                  Color(0xFF002059), // 深蓝 (Deep Blue)
+                ],
+                stops: [0.0, 0.3, 0.7, 1.0], // 非均匀分布，增强层次感
               ),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
             ),
