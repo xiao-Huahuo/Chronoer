@@ -49,6 +49,9 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   bool _isExpanded = false;
   final GlobalKey _circleSectionKey = GlobalKey();
   
+  // 新增：控制是否显示已完成待办
+  bool _showCompleted = true;
+  
   final Stream<int> _hintStream = Stream.periodic(const Duration(seconds: 3), (count) {
     return count % _kSearchHints.length;
   }).asBroadcastStream();
@@ -121,6 +124,70 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
 
   Future<void> _handleRefresh() async {
     await Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
+  }
+
+  // 统一排序逻辑
+  int _compareTimeBlocks(TimeBlock a, TimeBlock b) {
+    // 1. 状态排序
+    // 顺序: 进行中 > 超时 > 已完成 > 已废弃 > 未知
+    // 对应 TimeStatus 值: planning(1), timeout(4), completed(2), deserted(3), none(0)
+    int getStatusWeight(TimeStatus s) {
+      switch (s) {
+        case TimeStatus.planning: return 0;
+        case TimeStatus.timeout: return 1;
+        case TimeStatus.completed: return 2;
+        case TimeStatus.deserted: return 3;
+        default: return 4;
+      }
+    }
+    int statusCompare = getStatusWeight(a.status).compareTo(getStatusWeight(b.status));
+    if (statusCompare != 0) return statusCompare;
+
+    // 2. 开始时间排序
+    // 有开始时间 > 无限时
+    if (a.timeFrom != null && b.timeFrom == null) return -1;
+    if (a.timeFrom == null && b.timeFrom != null) return 1;
+    if (a.timeFrom != null && b.timeFrom != null) {
+      int timeCompare = a.timeFrom!.compareTo(b.timeFrom!);
+      if (timeCompare != 0) return timeCompare;
+    }
+
+    // 3. 字母排序 (逐字符比较)
+    // 数字 0~9 > 小写 a~z > 大写 A~Z > 其他
+    String titleA = a.title;
+    String titleB = b.title;
+    
+    if (titleA.isEmpty && titleB.isEmpty) return 0;
+    if (titleA.isEmpty) return 1;
+    if (titleB.isEmpty) return -1;
+
+    int minLen = titleA.length < titleB.length ? titleA.length : titleB.length;
+    
+    for (int i = 0; i < minLen; i++) {
+      String charA = titleA[i];
+      String charB = titleB[i];
+      
+      if (charA == charB) continue;
+
+      int getCharType(String char) {
+        int code = char.codeUnitAt(0);
+        if (code >= 48 && code <= 57) return 0; // 0-9
+        if (code >= 97 && code <= 122) return 1; // a-z
+        if (code >= 65 && code <= 90) return 2; // A-Z
+        return 3; // Other
+      }
+
+      int typeA = getCharType(charA);
+      int typeB = getCharType(charB);
+
+      if (typeA != typeB) return typeA.compareTo(typeB);
+      
+      // 同类型，直接比较字符编码
+      return charA.compareTo(charB);
+    }
+    
+    // 如果前缀都相同，长度短的排前面
+    return titleA.length.compareTo(titleB.length);
   }
 
   @override
@@ -271,17 +338,16 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
 
   // 新增：待办列表 Sliver
   Widget _buildTodoListSliver(List<TimeBlock> blocks) {
-    // 过滤出待办事项
-    final todoBlocks = blocks.where((b) => b.tag == "待办").toList();
+    // 过滤出待办事项 (包含 "待办" 和 "事件")
+    var todoBlocks = blocks.where((b) => b.tag != "计划" && b.tag != "课程").toList();
     
-    // 排序：未完成在前，已完成/废弃在后
-    todoBlocks.sort((a, b) {
-      final aDone = a.status == TimeStatus.completed || a.status == TimeStatus.deserted;
-      final bDone = b.status == TimeStatus.completed || b.status == TimeStatus.deserted;
-      if (aDone && !bDone) return 1;
-      if (!aDone && bDone) return -1;
-      return 0;
-    });
+    // 过滤已完成 (如果开关关闭)
+    if (!_showCompleted) {
+      todoBlocks = todoBlocks.where((b) => b.status != TimeStatus.completed && b.status != TimeStatus.deserted).toList();
+    }
+    
+    // 应用统一排序逻辑
+    todoBlocks.sort(_compareTimeBlocks);
 
     // 最小高度逻辑：至少显示 5 个 item 的高度
     // 假设每个 item 高度约 50 (padding 12*2 + content 20 + divider 1)
@@ -297,6 +363,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             // 待办区容器
             if (index == 0) {
               return Stack(
+                clipBehavior: Clip.none, // 允许子组件溢出 (为了开关往上移)
                 children: [
                   // 文件夹 Tab (左上角特征)
                   Positioned(
@@ -305,6 +372,33 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                     child: CustomPaint(
                       size: const Size(100, 24), // 降低高度 30 -> 24
                       painter: _TodoListTabPainter(),
+                    ),
+                  ),
+                  
+                  // 右上角：显示已完成开关
+                  Positioned(
+                    top: -20,
+                    right: 0,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text("显示已完成待办", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)), // 修改文案和字号
+                        Transform.scale(
+                          scale: 0.5, // 缩小开关
+                          child: Switch(
+                            value: _showCompleted,
+                            activeColor: Colors.white,
+                            activeTrackColor: Colors.white.withOpacity(0.3),
+                            inactiveThumbColor: Colors.grey,
+                            inactiveTrackColor: Colors.white.withOpacity(0.1),
+                            onChanged: (val) {
+                              setState(() {
+                                _showCompleted = val;
+                              });
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   
@@ -323,11 +417,25 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                       // 宽度与附属功能区一致 (由 margin: 16 控制)
                     ),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min, // 关键：适应内容高度，防止无限高度错误
                       children: List.generate(todoBlocks.length, (i) {
                         final block = todoBlocks[i];
                         final isDone = block.status == TimeStatus.completed || block.status == TimeStatus.deserted;
-                        final textColor = isDone ? Colors.grey : Colors.black;
-                        final decoration = isDone ? TextDecoration.lineThrough : null;
+                        final isTimeout = block.status == TimeStatus.timeout;
+                        
+                        // 标题样式
+                        Color titleColor = Colors.black;
+                        FontWeight titleWeight = FontWeight.w500;
+                        TextDecoration? decoration;
+                        
+                        if (isDone) {
+                          titleColor = Colors.grey;
+                          decoration = TextDecoration.lineThrough;
+                        } else if (isTimeout) {
+                          titleColor = Colors.red;
+                          titleWeight = FontWeight.bold;
+                        }
+
                         final blockColor = _parseColor(block.color);
                         
                         return Column(
@@ -360,10 +468,12 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                                     child: Text(
                                       block.title,
                                       style: TextStyle(
-                                        color: textColor,
+                                        color: titleColor,
                                         decoration: decoration,
+                                        decorationColor: Colors.grey, // 显式设置删除线颜色
+                                        decorationThickness: 2.0, // 加粗删除线
                                         fontSize: 14,
-                                        fontWeight: FontWeight.w500,
+                                        fontWeight: titleWeight,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -388,14 +498,15 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                           decoration: BoxDecoration(
-                                            border: Border.all(color: block.status.color, width: 1), // 状态颜色边框
+                                            border: Border.all(color: isDone ? Colors.green : block.status.color, width: 1), // 已完成时边框也变绿
                                             borderRadius: BorderRadius.circular(8), // 运动场圆角
                                           ),
                                           child: Text(
                                             block.status.label,
                                             style: TextStyle(
                                               fontSize: 10,
-                                              color: isDone ? Colors.grey : block.status.color,
+                                              // 已完成状态文字显示为绿色，其他状态显示为灰色或自身颜色
+                                              color: isDone ? Colors.green : block.status.color, 
                                             ),
                                           ),
                                         ),
@@ -450,14 +561,8 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     }
 
     final sortedBlocks = List<TimeBlock>.from(filteredBlocks);
-    sortedBlocks.sort((a, b) {
-      int getPriority(TimeStatus status) {
-        if (status == TimeStatus.planning) return 0;
-        if (status == TimeStatus.timeout) return 1;
-        return 2;
-      }
-      return getPriority(a.status).compareTo(getPriority(b.status));
-    });
+    // 应用统一排序逻辑
+    sortedBlocks.sort(_compareTimeBlocks);
 
     final int displayCount = _isExpanded ? sortedBlocks.length : (sortedBlocks.length > 8 ? 8 : sortedBlocks.length);
     final bool showExpandButton = sortedBlocks.length > 8;

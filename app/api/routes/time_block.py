@@ -8,6 +8,7 @@ from app.core.database import get_session
 from app.models.time_block import TimeBlock
 from app.models.user import User
 from app.schemas.time_block import *
+from app.services.time_block_service import sort_time_blocks
 
 router=APIRouter()
 
@@ -75,10 +76,11 @@ def get_time_blocks(
     if end_time:
         statement = statement.where(TimeBlock.time_to <= end_time)
 
-    #按时间进行最终排序 (注意：time_from 可能为空，NULLs LAST)
-    statement=statement.order_by(TimeBlock.time_from.desc().nulls_last())
-    #执行查询
-    return session.exec(statement).all()
+    # 时间块自动排序
+    blocks = session.exec(statement).all()
+    
+    # 使用业务层排序逻辑
+    return sort_time_blocks(blocks)
 
 #修改时间块(部分更新)
 @router.patch(path="/{id}",response_model=TimeBlockRead)
