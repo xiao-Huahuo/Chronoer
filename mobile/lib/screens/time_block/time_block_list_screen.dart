@@ -190,6 +190,43 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     return titleA.length.compareTo(titleB.length);
   }
 
+  // 切换状态逻辑
+  Future<void> _toggleBlockStatus(TimeBlock block) async {
+    TimeStatus newStatus;
+    
+    if (block.status == TimeStatus.planning || block.status == TimeStatus.timeout) {
+      // 计划中/超时 -> 已完成
+      newStatus = TimeStatus.completed;
+    } else if (block.status == TimeStatus.completed || block.status == TimeStatus.deserted) {
+      // 已完成/已废弃 -> 根据时间判断是计划中还是超时
+      final now = DateTime.now();
+      if (block.timeTo != null && block.timeTo!.isBefore(now)) {
+        newStatus = TimeStatus.timeout;
+      } else {
+        newStatus = TimeStatus.planning;
+      }
+    } else {
+      // 其他情况（如未知），默认转为计划中
+      newStatus = TimeStatus.planning;
+    }
+
+    // 调用 Provider 更新状态
+    final success = await Provider.of<TimeBlockProvider>(context, listen: false)
+        .editBlock(block.id!, {'status': newStatus.value});
+        
+    if (success) {
+      // 状态更新成功后，列表会自动刷新（因为 Provider notifyListeners）
+      // 但如果需要强制刷新整个列表以确保排序正确，可以再次调用 fetchBlocks
+      // 这里暂时依赖 Provider 的局部更新和页面的 rebuild
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('更新状态失败')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -445,22 +482,31 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                               child: Row(
                                 children: [
                                   // 左侧小圆形 (黑色边框)
-                                  Container(
-                                    width: 16,
-                                    height: 16,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: isDone ? Colors.grey : Colors.black, // 黑色边框
-                                        width: 1.5,
+                                  InkWell(
+                                    onTap: () => _toggleBlockStatus(block),
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Container(
+                                      width: 24, // 增加点击区域
+                                      height: 24,
+                                      alignment: Alignment.center,
+                                      child: Container(
+                                        width: 16,
+                                        height: 16,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: isDone ? Colors.grey : Colors.black, // 黑色边框
+                                            width: 1.5,
+                                          ),
+                                          color: isDone ? Colors.grey.withOpacity(0.2) : null,
+                                        ),
+                                        child: isDone 
+                                            ? const Icon(Icons.check, size: 10, color: Colors.grey) 
+                                            : null,
                                       ),
-                                      color: isDone ? Colors.grey.withOpacity(0.2) : null,
                                     ),
-                                    child: isDone 
-                                        ? const Icon(Icons.check, size: 10, color: Colors.grey) 
-                                        : null,
                                   ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: 8), // 调整间距
                                   
                                   // 标题 (宽度很窄，约屏幕一半)
                                   Expanded(
