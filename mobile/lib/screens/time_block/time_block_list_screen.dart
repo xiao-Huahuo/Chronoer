@@ -214,16 +214,22 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     final success = await Provider.of<TimeBlockProvider>(context, listen: false)
         .editBlock(block.id!, {'status': newStatus.value});
         
-    if (success) {
-      // 状态更新成功后，列表会自动刷新（因为 Provider notifyListeners）
-      // 但如果需要强制刷新整个列表以确保排序正确，可以再次调用 fetchBlocks
-      // 这里暂时依赖 Provider 的局部更新和页面的 rebuild
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('更新状态失败')),
-        );
-      }
+    if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('更新状态失败')),
+      );
+    }
+  }
+
+  // 废弃待办
+  Future<void> _discardBlock(TimeBlock block) async {
+    final success = await Provider.of<TimeBlockProvider>(context, listen: false)
+        .editBlock(block.id!, {'status': TimeStatus.deserted.value});
+        
+    if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('操作失败')),
+      );
     }
   }
 
@@ -368,6 +374,42 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
               },
             ),
           ),
+
+          // 3. 左侧滚动按钮
+          Positioned(
+            left: 16,
+            bottom: 32,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ScrollButton(
+                  icon: Icons.keyboard_double_arrow_up_rounded,
+                  onTap: () {
+                    if (_scrollController.hasClients) {
+                      _scrollController.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                _ScrollButton(
+                  icon: Icons.keyboard_double_arrow_down_rounded,
+                  onTap: () {
+                    if (_scrollController.hasClients) {
+                      _scrollController.animateTo(
+                        _scrollController.position.maxScrollExtent,
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -459,6 +501,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                         final block = todoBlocks[i];
                         final isDone = block.status == TimeStatus.completed || block.status == TimeStatus.deserted;
                         final isTimeout = block.status == TimeStatus.timeout;
+                        final isDeserted = block.status == TimeStatus.deserted;
                         
                         // 标题样式
                         Color titleColor = Colors.black;
@@ -475,6 +518,16 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
 
                         final blockColor = _parseColor(block.color);
                         
+                        // 状态颜色逻辑
+                        Color statusColor;
+                        if (isDeserted) {
+                          statusColor = Colors.grey;
+                        } else if (isDone) {
+                          statusColor = Colors.green;
+                        } else {
+                          statusColor = block.status.color;
+                        }
+
                         return Column(
                           children: [
                             Container(
@@ -540,19 +593,26 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
+                                        // 新增：垃圾桶图标 (仅在未完成/未废弃时显示)
+                                        if (!isDone) ...[
+                                          _DeleteIcon(
+                                            onTap: () => _discardBlock(block),
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+
                                         // 状态文字 + 颜色框
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                           decoration: BoxDecoration(
-                                            border: Border.all(color: isDone ? Colors.green : block.status.color, width: 1), // 已完成时边框也变绿
+                                            border: Border.all(color: statusColor, width: 1), // 使用计算后的颜色
                                             borderRadius: BorderRadius.circular(8), // 运动场圆角
                                           ),
                                           child: Text(
                                             block.status.label,
                                             style: TextStyle(
                                               fontSize: 10,
-                                              // 已完成状态文字显示为绿色，其他状态显示为灰色或自身颜色
-                                              color: isDone ? Colors.green : block.status.color, 
+                                              color: statusColor, // 使用计算后的颜色
                                             ),
                                           ),
                                         ),
@@ -1007,5 +1067,72 @@ class _SearchBoxHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _SearchBoxHeaderDelegate oldDelegate) {
     return true;
+  }
+}
+
+class _DeleteIcon extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _DeleteIcon({required this.onTap});
+
+  @override
+  State<_DeleteIcon> createState() => _DeleteIconState();
+}
+
+class _DeleteIconState extends State<_DeleteIcon> {
+  bool _isActive = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        setState(() {
+          _isActive = true;
+        });
+        await Future.delayed(const Duration(milliseconds: 150));
+        if (mounted) {
+          setState(() {
+            _isActive = false;
+          });
+          widget.onTap();
+        }
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: Icon(
+          Icons.delete_outline_rounded,
+          size: 16,
+          color: _isActive ? Colors.red : Colors.grey[400],
+        ),
+      ),
+    );
+  }
+}
+
+class _ScrollButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _ScrollButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withOpacity(0.9),
+      shape: const CircleBorder(),
+      elevation: 4,
+      shadowColor: Colors.black26,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          child: Icon(icon, color: const Color(0xFF5858BC), size: 24),
+        ),
+      ),
+    );
   }
 }
