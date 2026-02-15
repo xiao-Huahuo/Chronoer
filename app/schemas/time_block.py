@@ -1,7 +1,7 @@
 #DTOs
 from typing import Optional,Dict
 
-from sqlmodel import SQLModel
+from sqlmodel import SQLModel, Field
 
 from app.models.time_block import TimeBlockBase
 from datetime import datetime
@@ -39,7 +39,7 @@ class TimeBlockRead(TimeBlockBase):
 class TimeBlockUpdate(SQLModel):
     time_from:Optional[datetime]=None
     time_to:Optional[datetime]=None
-    title:Optional[str]=None
+    title:Optional[str]=Field(default=None, max_length=255) # 增加长度限制
     content:Optional[str]=None
     comment:Optional[str]=None
     tag:Optional[str]=None

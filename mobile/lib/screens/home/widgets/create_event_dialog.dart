@@ -237,8 +237,10 @@ class _CreateEventDialogState extends State<CreateEventDialog> with SingleTicker
                             controller: _titleController,
                             keyboardType: TextInputType.text,
                             textInputAction: TextInputAction.next,
+                            maxLength: 50, // 限制最大长度为 50
                             decoration: InputDecoration(
                               labelText: "标题",
+                              counterText: "", // 隐藏默认的计数器
                               border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                               fillColor: _inputBackgroundColor, // 统一使用输入框背景色

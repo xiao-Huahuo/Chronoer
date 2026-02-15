@@ -8,7 +8,7 @@ class TimeBlockBase(SQLModel):
     # 起止时间Optional，允许为空,表示不限时事件或无限计划
     time_from: Optional[datetime] = Field(default=None) 
     time_to: Optional[datetime] = Field(default=None) 
-    title:str #块标题
+    title:str = Field(max_length=255) #块标题，增加长度限制
     content:str #块内容
     comment:str  #注释
     tag:str #内容标签,应为"tag1,tag2,tag3"等格式
