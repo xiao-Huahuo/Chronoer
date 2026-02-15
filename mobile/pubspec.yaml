@@ -1,0 +1,49 @@
+name: mobile
+description: "Chronoer应用安卓客户端"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 图标
+  cupertino_icons: ^1.0.8
+  
+  # 网络请求
+  dio: ^5.4.0
+  
+  # 状态管理
+  provider: ^6.1.1
+  
+  # 本地存储
+  shared_preferences: ^2.2.2
+  
+  # 日期处理
+  intl: ^0.19.0
+  
+  # 图表库
+  fl_chart: ^0.66.0
+  
+  # 字体
+  google_fonts: ^6.1.0
+  
+  # 侧滑菜单
+  flutter_slidable: ^3.0.1
+
+  # 下拉刷新
+  easy_refresh: ^3.3.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

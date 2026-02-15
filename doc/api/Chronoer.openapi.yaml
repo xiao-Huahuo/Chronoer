@@ -1,0 +1,685 @@
+openapi: 3.0.1
+info:
+  title: 默认模块
+  description: ''
+  version: 1.0.0
+tags: []
+paths:
+  /users/:
+    post:
+      summary: 用户注册
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+            example:
+              uname: testuser
+              email: test@gmail.com
+              phone: '13687116506'
+              pwd: '111111'
+              access: 1
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRead'
+          headers: {}
+      security: []
+  /login/:
+    post:
+      summary: 用户登录
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  description: 邮箱
+                  example: ''
+                  type: string
+                password:
+                  example: ''
+                  type: string
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                  token_type:
+                    type: string
+                required:
+                  - access_token
+                  - token_type
+          headers: {}
+      security: []
+  /users/me:
+    get:
+      summary: 获取个人信息
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRead'
+          headers: {}
+      security:
+        - bearer: []
+    patch:
+      summary: 修改个人信息
+      deprecated: false
+      description: '可修改: 用户名,邮箱,电话号码,密码'
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRead'
+          headers: {}
+      security:
+        - bearer: []
+  /time/:
+    post:
+      summary: 创建时间块
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeBlockCreate'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeBlockRead'
+          headers: {}
+      security:
+        - bearer: []
+  /time/{id}:
+    patch:
+      summary: 修改时间块
+      deprecated: false
+      description: ''
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeBlockUpdate'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeBlockRead'
+          headers: {}
+      security:
+        - bearer: []
+    delete:
+      summary: 删除单个时间块
+      deprecated: false
+      description: ''
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeBlockRead'
+          headers: {}
+      security:
+        - bearer: []
+  /time/search:
+    get:
+      summary: 查询时间块
+      deprecated: false
+      description: '5种查询方式: id查询,标题查询,标签查询,状态查询,时间区间查询'
+      tags: []
+      parameters:
+        - name: title
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+            nullable: true
+        - name: tag
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+            nullable: true
+        - name: status
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: integer
+        - name: start_time
+          in: query
+          description: 在此时间点之后
+          required: false
+          schema:
+            type: string
+        - name: end_time
+          in: query
+          description: 在此时间点之前
+          required: false
+          schema:
+            type: string
+        - name: id
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeBlockRead'
+          headers: {}
+      security:
+        - bearer: []
+  /time/batch/delete:
+    post:
+      summary: 批量删除时间块
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: integer
+              title: id数组
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeBlockRead'
+          headers: {}
+      security:
+        - bearer: []
+  /time/batch/update:
+    post:
+      summary: 批量修改时间块
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeBlockUpdateBatch'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeBlockRead'
+          headers: {}
+      security:
+        - bearer: []
+  /time/batch/create:
+    post:
+      summary: 批量创建时间块
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TimeBlockCreate'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeBlockRead'
+          headers: {}
+      security:
+        - bearer: []
+  /stats/daily-time-distribution:
+    get:
+      summary: 可视化统计-一天时间分配图
+      deprecated: false
+      description: ''
+      tags: []
+      parameters:
+        - name: date
+          in: query
+          description: YYYY-MM-DD
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DailyTimeDistributionStats'
+          headers: {}
+      security:
+        - bearer: []
+  /stats/working-duration:
+    get:
+      summary: 可视化统计-工作时长统计图
+      deprecated: false
+      description: ''
+      tags: []
+      parameters:
+        - name: range_type
+          in: query
+          description: 时长跨度,week, 15days, month, quarter, half_year, year
+          required: false
+          example: week
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingDurationStats'
+          headers: {}
+      security:
+        - bearer: []
+  /stats/today-progress:
+    get:
+      summary: 可视化统计-今日计划完成进度
+      deprecated: false
+      description: ''
+      tags: []
+      parameters:
+        - name: date
+          in: query
+          description: YYYY-MM-DD
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanTodayProcessionStats'
+          headers: {}
+      security:
+        - bearer: []
+components:
+  schemas:
+    UserBase:
+      type: object
+      properties:
+        uname:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        access:
+          type: integer
+      required:
+        - uname
+        - email
+        - phone
+        - access
+    UserCreate:
+      type: object
+      properties:
+        uname:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        access:
+          type: integer
+        pwd:
+          type: string
+      required:
+        - uname
+        - email
+        - phone
+        - access
+        - pwd
+    UserRead:
+      type: object
+      properties:
+        uname:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        access:
+          type: integer
+        uid:
+          type: integer
+        created_time:
+          type: string
+        last_login:
+          type: string
+      required:
+        - uname
+        - email
+        - phone
+        - access
+        - uid
+        - created_time
+        - last_login
+    UserUpdate:
+      type: object
+      properties:
+        uname:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        pwd:
+          type: string
+    TimeBlockBase: &ref_0
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        comment:
+          type: string
+        tag:
+          type: string
+        color:
+          type: string
+        time_from:
+          type: string
+        time_to:
+          type: string
+        status:
+          type: integer
+      required:
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - time_from
+        - time_to
+        - status
+    TimeBlockCreate: *ref_0
+    TimeBlockRead:
+      type: object
+      properties:
+        id:
+          type: integer
+        uid:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        comment:
+          type: string
+        tag:
+          type: string
+        color:
+          type: string
+        time_from:
+          type: string
+        time_to:
+          type: string
+        status:
+          type: integer
+      required:
+        - id
+        - uid
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - time_from
+        - time_to
+        - status
+    TimeBlockUpdate: *ref_0
+    TimeBlockUpdateBatch:
+      type: object
+      properties:
+        update_dict:
+          type: object
+          properties:
+            '{{id}}':
+              type: object
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+                comment:
+                  type: string
+                tag:
+                  type: string
+                color:
+                  type: string
+                time_from:
+                  type: string
+                time_to:
+                  type: string
+                status:
+                  type: integer
+              required:
+                - title
+                - content
+                - comment
+                - tag
+                - color
+                - time_from
+                - time_to
+                - status
+              description: 字典的键,时间块的id,为int
+          required:
+            - '{{id}}'
+      required:
+        - update_dict
+    DailyTimeDistributionStats:
+      type: object
+      properties:
+        blocks:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              time_from:
+                type: string
+              time_to:
+                type: string
+              duration:
+                type: integer
+              color:
+                type: string
+            required:
+              - title
+              - time_from
+              - time_to
+              - duration
+              - color
+        tags:
+          type: array
+          items:
+            type: object
+            properties:
+              tag:
+                type: string
+              total_minutes:
+                type: integer
+              percentage:
+                type: number
+            required:
+              - tag
+              - total_minutes
+              - percentage
+      required:
+        - blocks
+        - tags
+    WorkingDurationStats:
+      type: object
+      properties:
+        dates:
+          type: array
+          items:
+            type: string
+            description: 格式为"YYYY-MM-DD"
+        durations:
+          type: array
+          items:
+            type: number
+        duration_total:
+          type: number
+        duration_average:
+          type: number
+      required:
+        - dates
+        - durations
+        - duration_total
+        - duration_average
+    PlanTodayProcessionStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        completion_rate:
+          type: number
+        completed:
+          type: integer
+        timeout:
+          type: integer
+        ongoing:
+          type: integer
+        deserted:
+          type: integer
+        unknown:
+          type: integer
+      required:
+        - total
+        - completion_rate
+        - completed
+        - timeout
+        - ongoing
+        - deserted
+        - unknown
+  responses: {}
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+servers: []
+security: []
