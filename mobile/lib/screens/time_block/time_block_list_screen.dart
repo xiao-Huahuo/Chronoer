@@ -25,6 +25,23 @@ const List<String> _kSearchHints = [
   "看电影",
 ];
 
+// 图片资源列表
+const List<String> _kImageAssets = [
+  "36376967DAB68C7BA17E258F8CB5F5E3.jpg",
+  "3CDC0B4B3F0314074B730E60CB0769DB.jpg",
+  "6CC1C12F9326E08E1A0CD12077647F7C.jpg",
+  "6E52DBF32D68F0F02E165BCA9358AE3C.jpg",
+  "8B8C09CF6A13D87E394AE3BBB7841269.jpg",
+  "9611F14E8F2C5E2696E035E9ADB7F97D.jpg",
+  "B228980525004D7BB02C543AFF6FCE94.jpg",
+  "C14BC43C3AC98C34447749F6A8EAC92C.jpg",
+  "C544B99AE7D542267DFBC524C4E78FEC.jpg",
+  "C9A1478462F1729CFF958A15185EF55B.jpg",
+  "D73AD488ABD8788A7522ACED9433DCA2.jpg",
+  "1E44D0D43C9CE1F021B7F4F90E1CEB6C.jpeg",
+  "8F6487FD7E7473A85E02E245565818FE.jpeg",
+];
+
 class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final ScrollController _scrollController = ScrollController();
@@ -380,15 +397,19 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
         ),
         delegate: SliverChildBuilderDelegate(
           (BuildContext context, int index) {
+            // 确保索引不越界
+            if (index >= _kImageAssets.length) return null;
             return _buildMediaCard(index);
           },
-          childCount: 50,
+          childCount: _kImageAssets.length, // 使用实际图片数量
         ),
       ),
     );
   }
 
   Widget _buildMediaCard(int index) {
+    final imageName = _kImageAssets[index];
+    
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -398,18 +419,27 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             flex: 3,
             child: Container(
               color: Colors.grey[200],
-              child: const Center(child: Icon(Icons.image, size: 40, color: Colors.grey)),
+              child: Image.asset(
+                "assets/images/$imageName",
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Center(child: Icon(Icons.broken_image, color: Colors.grey));
+                },
+              ),
             ),
           ),
           Expanded(
             flex: 1,
             child: Padding(
               padding: const EdgeInsets.all(8.0),
-              child: Text(
-                "这是卡片 $index 的描述文字...",
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12),
+              child: Center(
+                child: Text(
+                  imageName, // 显示文件名
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ),
