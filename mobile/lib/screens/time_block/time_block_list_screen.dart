@@ -217,6 +217,9 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                                 dividerColor: Colors.transparent,
                                 labelPadding: const EdgeInsets.symmetric(horizontal: 16.0),
                                 isScrollable: false,
+                                onTap: (index) {
+                                  setState(() {}); // 触发 rebuild 以切换页面
+                                },
                                 tabs: [
                                   _buildTab("总览", Icons.dashboard_rounded, 0),
                                   _buildTab("待办", Icons.event_note_rounded, 1),
@@ -228,24 +231,31 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                         ),
                       ),
                       
-                      SliverToBoxAdapter(
-                        child: Container(
-                          height: 80,
-                          margin: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                      // 3. 内容区域 (根据 Tab 切换)
+                      if (_tabController.index == 1)
+                        // 待办页面内容
+                        _buildTodoListSliver(provider.blocks)
+                      else ...[
+                        // 总览页面内容
+                        SliverToBoxAdapter(
+                          child: Container(
+                            height: 80,
+                            margin: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                            ),
+                            child: const Center(child: Text("附属功能区", style: TextStyle(color: Colors.grey))),
                           ),
-                          child: const Center(child: Text("附属功能区", style: TextStyle(color: Colors.grey))),
                         ),
-                      ),
-                      
-                      SliverToBoxAdapter(
-                        child: _buildCircleSection(provider.blocks),
-                      ),
-                      
-                      _buildMediaGridSliver(),
+                        
+                        SliverToBoxAdapter(
+                          child: _buildCircleSection(provider.blocks),
+                        ),
+                        
+                        _buildMediaGridSliver(),
+                      ],
                       
                       const SliverToBoxAdapter(child: SizedBox(height: 80)),
                     ],
@@ -255,6 +265,177 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // 新增：待办列表 Sliver
+  Widget _buildTodoListSliver(List<TimeBlock> blocks) {
+    // 过滤出待办事项
+    final todoBlocks = blocks.where((b) => b.tag == "待办").toList();
+    
+    // 排序：未完成在前，已完成/废弃在后
+    todoBlocks.sort((a, b) {
+      final aDone = a.status == TimeStatus.completed || a.status == TimeStatus.deserted;
+      final bDone = b.status == TimeStatus.completed || b.status == TimeStatus.deserted;
+      if (aDone && !bDone) return 1;
+      if (!aDone && bDone) return -1;
+      return 0;
+    });
+
+    // 最小高度逻辑：至少显示 5 个 item 的高度
+    // 假设每个 item 高度约 50 (padding 12*2 + content 20 + divider 1)
+    const double minItemHeight = 50.0;
+    const int minItems = 5;
+    final double minHeight = minItems * minItemHeight;
+
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            // 待办区容器
+            if (index == 0) {
+              return Stack(
+                children: [
+                  // 文件夹 Tab (左上角特征)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    child: CustomPaint(
+                      size: const Size(100, 24), // 降低高度 30 -> 24
+                      painter: _TodoListTabPainter(),
+                    ),
+                  ),
+                  
+                  // 文件夹主体
+                  Container(
+                    margin: const EdgeInsets.only(top: 20), // 留出 Tab 高度 25 -> 20
+                    constraints: BoxConstraints(minHeight: minHeight), // 最小高度限制
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: const BorderRadius.only(
+                        topRight: Radius.circular(12),
+                        bottomLeft: Radius.circular(12),
+                        bottomRight: Radius.circular(12),
+                        topLeft: Radius.zero, 
+                      ),
+                      // 宽度与附属功能区一致 (由 margin: 16 控制)
+                    ),
+                    child: Column(
+                      children: List.generate(todoBlocks.length, (i) {
+                        final block = todoBlocks[i];
+                        final isDone = block.status == TimeStatus.completed || block.status == TimeStatus.deserted;
+                        final textColor = isDone ? Colors.grey : Colors.black;
+                        final decoration = isDone ? TextDecoration.lineThrough : null;
+                        final blockColor = _parseColor(block.color);
+                        
+                        return Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              child: Row(
+                                children: [
+                                  // 左侧小圆形 (黑色边框)
+                                  Container(
+                                    width: 16,
+                                    height: 16,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isDone ? Colors.grey : Colors.black, // 黑色边框
+                                        width: 1.5,
+                                      ),
+                                      color: isDone ? Colors.grey.withOpacity(0.2) : null,
+                                    ),
+                                    child: isDone 
+                                        ? const Icon(Icons.check, size: 10, color: Colors.grey) 
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  
+                                  // 标题 (宽度很窄，约屏幕一半)
+                                  Expanded(
+                                    flex: 5,
+                                    child: Text(
+                                      block.title,
+                                      style: TextStyle(
+                                        color: textColor,
+                                        decoration: decoration,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  
+                                  // 分隔符 "|" (黑色)
+                                  Container(
+                                    width: 1,
+                                    height: 16,
+                                    color: Colors.black, // 黑色分隔符
+                                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                                  ),
+                                  
+                                  // 右侧状态和颜色点
+                                  Expanded(
+                                    flex: 3,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        // 状态文字 + 颜色框
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            border: Border.all(color: block.status.color, width: 1), // 状态颜色边框
+                                            borderRadius: BorderRadius.circular(8), // 运动场圆角
+                                          ),
+                                          child: Text(
+                                            block.status.label,
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: isDone ? Colors.grey : block.status.color,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        // 颜色圆点 (保留)
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: blockColor,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // 分割线 (最后一行不显示)
+                            if (i < todoBlocks.length - 1)
+                              const Divider(
+                                height: 1, 
+                                color: Colors.black, // 黑线隔开
+                                indent: 16, 
+                                endIndent: 16,
+                                thickness: 1.5, // 加粗
+                              ),
+                          ],
+                        );
+                      }),
+                    ),
+                  ),
+                ],
+              );
+            }
+            return null;
+          },
+          childCount: 1, // 作为一个整体容器返回
+        ),
       ),
     );
   }
@@ -619,6 +800,38 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
       return Colors.blue;
     }
   }
+}
+
+// 待办列表 Tab Painter
+class _TodoListTabPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+    // 左下角
+    path.moveTo(0, size.height);
+    // 左上角 (圆角)
+    path.lineTo(0, 12);
+    path.quadraticBezierTo(0, 0, 12, 0);
+    // 右上角 (斜角 + 圆角)
+    path.lineTo(size.width - 25, 0); // 留出斜角空间
+    // 绘制斜坡圆角
+    path.quadraticBezierTo(size.width - 15, 0, size.width - 10, 10); // 上端圆角
+    path.lineTo(size.width - 5, size.height - 10); // 斜坡
+    path.quadraticBezierTo(size.width, size.height, size.width + 10, size.height); // 下端圆角 (连接主体)
+    
+    // 闭合路径
+    path.lineTo(0, size.height);
+    path.close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _SearchBoxHeaderDelegate extends SliverPersistentHeaderDelegate {
