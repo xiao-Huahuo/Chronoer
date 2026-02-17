@@ -243,11 +243,13 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
         return TimeRangeDialog(
           initialStart: block.timeFrom,
           initialEnd: block.timeTo,
-          onSave: (newStart, newEnd) async {
+          initialHasAlarm: block.hasAlarm, // 传递初始闹钟状态
+          onSave: (newStart, newEnd, hasAlarm) async { // 接收闹钟状态
             // 准备更新数据
             final updates = <String, dynamic>{
               'time_from': newStart?.toIso8601String(),
               'time_to': newEnd?.toIso8601String(),
+              'has_alarm': hasAlarm, // 更新闹钟状态
             };
 
             // 如果清除了时间，且当前状态是超时，则重置为计划中
@@ -627,6 +629,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                                         if (!isDone) ...[
                                           _AlarmIcon(
                                             hasTime: block.timeFrom != null || block.timeTo != null,
+                                            hasAlarm: block.hasAlarm, // 传递闹钟状态
                                             onTap: () => _pickTimeRange(block),
                                           ),
                                           const SizedBox(width: 2), // 减小间距 4 -> 2
@@ -1151,9 +1154,14 @@ class _DeleteIconState extends State<_DeleteIcon> {
 
 class _AlarmIcon extends StatelessWidget {
   final bool hasTime;
+  final bool hasAlarm; // 新增：是否开启闹钟
   final VoidCallback onTap;
 
-  const _AlarmIcon({required this.hasTime, required this.onTap});
+  const _AlarmIcon({
+    required this.hasTime,
+    required this.hasAlarm,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1161,12 +1169,31 @@ class _AlarmIcon extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.all(2.0), // 4.0 -> 2.0
-        child: Icon(
-          Icons.alarm_rounded,
-          size: 16,
-          // 如果有时间，显示晶蓝色；否则显示浅灰色
-          color: hasTime ? const Color(0xFF5858BC) : Colors.grey[300],
+        padding: const EdgeInsets.all(2.0),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Icon(
+              Icons.alarm_rounded,
+              size: 16,
+              // 如果有时间，显示晶蓝色；否则显示浅灰色
+              color: hasTime ? const Color(0xFF5858BC) : Colors.grey[300],
+            ),
+            // 红点逻辑
+            if (hasAlarm)
+              Positioned(
+                top: -2,
+                right: -2,
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

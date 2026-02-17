@@ -14,6 +14,7 @@ class TimeBlockBase(SQLModel):
     tag:str #内容标签,应为"tag1,tag2,tag3"等格式
     color:str  #块颜色
     status:TimeStatus=Field(default=TimeStatus.NONE)  #块状态
+    has_alarm:Optional[bool]=Field(default=False)  #闹钟提醒
 
 class TimeBlock(TimeBlockBase,table=True):
     id:int=Field(default=None,primary_key=True) #块id,主键

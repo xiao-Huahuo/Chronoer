@@ -82,7 +82,7 @@ def get_time_blocks(
     if end_time:
         statement = statement.where(TimeBlock.time_to <= end_time)
 
-    # 时间块自动排序
+    #执行查询
     blocks = session.exec(statement).all()
     
     # 使用业务层排序逻辑

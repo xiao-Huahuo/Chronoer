@@ -21,10 +21,6 @@ class TimePickerSheet extends StatefulWidget {
 class _TimePickerSheetState extends State<TimePickerSheet> {
   late DateTime _selectedDateTime;
   bool _showCalendar = true; // 默认显示日历
-  
-  // 模拟的重复和提醒设置
-  String _repeatOption = "不重复";
-  String _alarmOption = "不提醒";
 
   @override
   void initState() {
@@ -37,7 +33,7 @@ class _TimePickerSheetState extends State<TimePickerSheet> {
     final themeColor = const Color(0xFF5858BC);
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.7,
+      height: MediaQuery.of(context).size.height * 0.6, // 稍微减小高度，因为去掉了底部选项
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
@@ -138,26 +134,7 @@ class _TimePickerSheetState extends State<TimePickerSheet> {
               child: _showCalendar ? _buildCalendar(themeColor) : _buildTimePicker(themeColor),
             ),
           ),
-
-          // 4. 底部设置 (重复和提醒)
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.grey[50],
-              border: Border(top: BorderSide(color: Colors.grey[200]!)),
-            ),
-            child: Column(
-              children: [
-                _buildOptionRow("重复", _repeatOption, (val) {
-                  setState(() => _repeatOption = val);
-                }, ["不重复", "每天", "每周", "每月", "每年"]),
-                const SizedBox(height: 12),
-                _buildOptionRow("提醒", _alarmOption, (val) {
-                  setState(() => _alarmOption = val);
-                }, ["不提醒", "准时", "提前5分钟", "提前15分钟", "提前1小时"]),
-              ],
-            ),
-          ),
+          
           SizedBox(height: MediaQuery.of(context).padding.bottom),
         ],
       ),
@@ -200,46 +177,6 @@ class _TimePickerSheetState extends State<TimePickerSheet> {
             dateTime.minute,
           );
         });
-      },
-    );
-  }
-
-  Widget _buildOptionRow(String label, String value, Function(String) onChanged, List<String> options) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 16)),
-        InkWell(
-          onTap: () {
-            _showOptionsDialog(label, options, onChanged);
-          },
-          child: Row(
-            children: [
-              Text(value, style: const TextStyle(color: Colors.grey, fontSize: 16)),
-              const Icon(Icons.chevron_right, color: Colors.grey),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showOptionsDialog(String title, List<String> options, Function(String) onSelect) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: options.map((option) {
-            return ListTile(
-              title: Text(option, textAlign: TextAlign.center),
-              onTap: () {
-                onSelect(option);
-                Navigator.pop(context);
-              },
-            );
-          }).toList(),
-        );
       },
     );
   }

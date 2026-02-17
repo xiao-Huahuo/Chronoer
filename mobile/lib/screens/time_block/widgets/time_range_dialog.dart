@@ -5,12 +5,14 @@ import 'time_picker_sheet.dart';
 class TimeRangeDialog extends StatefulWidget {
   final DateTime? initialStart;
   final DateTime? initialEnd;
-  final Function(DateTime?, DateTime?) onSave;
+  final bool initialHasAlarm; // 新增：初始闹钟状态
+  final Function(DateTime?, DateTime?, bool) onSave; // 修改：增加 bool 参数
 
   const TimeRangeDialog({
     super.key,
     this.initialStart,
     this.initialEnd,
+    this.initialHasAlarm = false, // 默认为 false
     required this.onSave,
   });
 
@@ -21,6 +23,7 @@ class TimeRangeDialog extends StatefulWidget {
 class _TimeRangeDialogState extends State<TimeRangeDialog> {
   DateTime? _startTime;
   DateTime? _endTime;
+  bool _hasAlarm = false; // 新增：闹钟状态
 
   // 文件夹颜色配置 (变浅)
   // Body: Yellow 200
@@ -36,6 +39,7 @@ class _TimeRangeDialogState extends State<TimeRangeDialog> {
     super.initState();
     _startTime = widget.initialStart;
     _endTime = widget.initialEnd;
+    _hasAlarm = widget.initialHasAlarm;
   }
 
   @override
@@ -149,7 +153,45 @@ class _TimeRangeDialogState extends State<TimeRangeDialog> {
                   ],
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
+
+                // 闹钟提醒复选框
+                InkWell(
+                  onTap: () {
+                    setState(() {
+                      _hasAlarm = !_hasAlarm;
+                    });
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Checkbox(
+                            value: _hasAlarm,
+                            activeColor: _crystalBlue,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                            onChanged: (val) {
+                              setState(() {
+                                _hasAlarm = val ?? false;
+                              });
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text("闹钟提醒", style: TextStyle(fontSize: 16)),
+                        const Spacer(),
+                        if (_hasAlarm)
+                          const Icon(Icons.alarm, color: Colors.red, size: 20),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
 
                 // 按钮区域
                 Row(
@@ -157,8 +199,8 @@ class _TimeRangeDialogState extends State<TimeRangeDialog> {
                   children: [
                     TextButton(
                       onPressed: () {
-                        // 清除时间并直接保存关闭
-                        widget.onSave(null, null);
+                        // 清除时间并直接保存关闭 (同时清除闹钟)
+                        widget.onSave(null, null, false);
                         Navigator.pop(context);
                       },
                       child: const Text("清除", style: TextStyle(color: Colors.red)),
@@ -184,7 +226,7 @@ class _TimeRangeDialogState extends State<TimeRangeDialog> {
                            finalEnd = finalStart;
                         }
                         
-                        widget.onSave(finalStart, finalEnd);
+                        widget.onSave(finalStart, finalEnd, _hasAlarm);
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(

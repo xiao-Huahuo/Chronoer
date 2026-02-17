@@ -18,6 +18,7 @@ class TimeBlockBase(SQLModel):
     tag:str #内容标签
     color:str  #块颜色
     status:TimeStatus=Field(default=TimeStatus.NONE)  #块状态
+    has_alarm:Optional[bool]=Field(default=False)  #闹钟提醒
 
 class TimeBlock(TimeBlockBase,table=True):
     id:int=Field(default=None,primary_key=True) #块id,主键
@@ -45,6 +46,7 @@ class TimeBlockUpdate(SQLModel):
     tag:Optional[str]=None
     color:Optional[str]=None
     status:Optional[TimeStatus]=None
+    has_alarm:Optional[bool]=None
 
 #批量修改DTO
 class TimeBlockUpdateBatch(SQLModel):
