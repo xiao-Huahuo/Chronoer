@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../models/time_block.dart';
 import '../services/time_block_service.dart';
+import '../services/notification_service.dart';
 
 class TimeBlockProvider with ChangeNotifier {
   final TimeBlockService _service = TimeBlockService();
+  final NotificationService _notificationService = NotificationService();
   
   List<TimeBlock> _blocks = [];
   bool _isLoading = false;
@@ -33,6 +35,17 @@ class TimeBlockProvider with ChangeNotifier {
     try {
       final newBlock = await _service.createBlock(block);
       _blocks.insert(0, newBlock); // 插到最前面
+      
+      // 调度通知
+      if (newBlock.hasAlarm && newBlock.timeFrom != null && newBlock.id != null) {
+        await _notificationService.scheduleNotification(
+          id: newBlock.id!,
+          title: "待办提醒",
+          body: newBlock.title,
+          scheduledTime: newBlock.timeFrom!,
+        );
+      }
+      
       notifyListeners();
       return true;
     } catch (e) {
@@ -49,6 +62,25 @@ class TimeBlockProvider with ChangeNotifier {
       final index = _blocks.indexWhere((b) => b.id == id);
       if (index != -1) {
         _blocks[index] = updatedBlock;
+        
+        // 更新通知逻辑
+        // 1. 先取消旧的通知 (无论是否开启，先取消总是安全的)
+        await _notificationService.cancelNotification(id);
+        
+        // 2. 如果开启了闹钟且有开始时间，且未完成/未废弃，则重新调度
+        if (updatedBlock.hasAlarm && 
+            updatedBlock.timeFrom != null && 
+            updatedBlock.status != TimeStatus.completed &&
+            updatedBlock.status != TimeStatus.deserted) {
+          
+          await _notificationService.scheduleNotification(
+            id: updatedBlock.id!,
+            title: "待办提醒",
+            body: updatedBlock.title,
+            scheduledTime: updatedBlock.timeFrom!,
+          );
+        }
+        
         notifyListeners();
       }
       return true;
@@ -64,6 +96,10 @@ class TimeBlockProvider with ChangeNotifier {
     try {
       await _service.deleteBlock(id);
       _blocks.removeWhere((b) => b.id == id);
+      
+      // 取消通知
+      await _notificationService.cancelNotification(id);
+      
       notifyListeners();
       return true;
     } catch (e) {
