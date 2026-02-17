@@ -9,6 +9,8 @@ import '../../models/time_block.dart';
 import 'create_block_screen.dart';
 import 'block_detail_screen.dart';
 import 'widgets/wave_clipper.dart';
+import 'widgets/time_picker_sheet.dart'; // 引入新组件
+import 'widgets/time_range_dialog.dart'; // 引入新的时间范围选择对话框
 
 class TimeBlockListScreen extends StatefulWidget {
   const TimeBlockListScreen({super.key});
@@ -231,6 +233,34 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
         const SnackBar(content: Text('操作失败')),
       );
     }
+  }
+
+  // 设置起止时间 (使用新的 TimeRangeDialog)
+  Future<void> _pickTimeRange(TimeBlock block) async {
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return TimeRangeDialog(
+          initialStart: block.timeFrom,
+          initialEnd: block.timeTo,
+          onSave: (newStart, newEnd) async {
+            // 准备更新数据
+            final updates = <String, dynamic>{
+              'time_from': newStart?.toIso8601String(),
+              'time_to': newEnd?.toIso8601String(),
+            };
+
+            // 如果清除了时间，且当前状态是超时，则重置为计划中
+            if (newStart == null && newEnd == null && block.status == TimeStatus.timeout) {
+              updates['status'] = TimeStatus.planning.value;
+            }
+            
+            await Provider.of<TimeBlockProvider>(context, listen: false)
+                .editBlock(block.id!, updates);
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -563,7 +593,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                                   
                                   // 标题 (宽度很窄，约屏幕一半)
                                   Expanded(
-                                    flex: 5,
+                                    flex: 6, // 调整 flex 比例：4 -> 6
                                     child: Text(
                                       block.title,
                                       style: TextStyle(
@@ -589,16 +619,25 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                                   
                                   // 右侧状态和颜色点
                                   Expanded(
-                                    flex: 3,
+                                    flex: 4, // 调整 flex 比例：5 -> 4
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
+                                        // 新增：闹钟图标 (仅在未完成/未废弃时显示)
+                                        if (!isDone) ...[
+                                          _AlarmIcon(
+                                            hasTime: block.timeFrom != null || block.timeTo != null,
+                                            onTap: () => _pickTimeRange(block),
+                                          ),
+                                          const SizedBox(width: 2), // 减小间距 4 -> 2
+                                        ],
+
                                         // 新增：垃圾桶图标 (仅在未完成/未废弃时显示)
                                         if (!isDone) ...[
                                           _DeleteIcon(
                                             onTap: () => _discardBlock(block),
                                           ),
-                                          const SizedBox(width: 8),
+                                          const SizedBox(width: 2), // 减小间距 4 -> 2
                                         ],
 
                                         // 状态文字 + 颜色框
@@ -1099,11 +1138,35 @@ class _DeleteIconState extends State<_DeleteIcon> {
       },
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.all(4.0),
+        padding: const EdgeInsets.all(2.0), // 4.0 -> 2.0
         child: Icon(
           Icons.delete_outline_rounded,
           size: 16,
           color: _isActive ? Colors.red : Colors.grey[400],
+        ),
+      ),
+    );
+  }
+}
+
+class _AlarmIcon extends StatelessWidget {
+  final bool hasTime;
+  final VoidCallback onTap;
+
+  const _AlarmIcon({required this.hasTime, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(2.0), // 4.0 -> 2.0
+        child: Icon(
+          Icons.alarm_rounded,
+          size: 16,
+          // 如果有时间，显示晶蓝色；否则显示浅灰色
+          color: hasTime ? const Color(0xFF5858BC) : Colors.grey[300],
         ),
       ),
     );

@@ -5,7 +5,7 @@ from sqlmodel import Session, select, update
 from typing import List,Optional
 from app.api.deps import get_current_user
 from app.core.database import get_session
-from app.models.time_block import TimeBlock
+from app.models.time_block import TimeBlock, TimeStatus
 from app.models.user import User
 from app.schemas.time_block import *
 from app.services.time_block_service import sort_time_blocks
@@ -15,12 +15,7 @@ router=APIRouter()
 #创建时间块
 @router.post(path="/",response_model=TimeBlockRead)
 def create_time_block(time_in:TimeBlockCreate,current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
-    # 修正：检查时间是否为空
-    if time_in.time_from and time_in.time_to:
-        if time_in.time_to <= time_in.time_from:
-            time_in.time_to = time_in.time_from + timedelta(hours=1)
-
-    #关联用户
+    # 关联用户
     time_block_db=TimeBlock.model_validate(time_in,update={"uid":current_user.uid})
     #存入数据库
     session.add(time_block_db)
@@ -46,16 +41,27 @@ def get_time_blocks(
     # === 惰性更新逻辑 (Lazy Update) ===
     now = datetime.now()
     
-    statement_update = (
+    # 1. 将超时的任务标记为 TIMEOUT
+    statement_update_timeout = (
         update(TimeBlock)
         .where(TimeBlock.uid == current_user.uid)
-        .where(TimeBlock.status == TimeStatus.ONGOING)
-        .where(TimeBlock.time_to != None) # 修正：只更新有截止时间的任务
+        .where(TimeBlock.status == TimeStatus.ONGOING) # 修正：使用 ONGOING (1) 而不是 planning
+        .where(TimeBlock.time_to != None) # 只更新有截止时间的任务
         .where(TimeBlock.time_to < now)
         .values(status=TimeStatus.TIMEOUT)
     )
+    session.exec(statement_update_timeout)
+
+    # 2. 将已清除时间且状态为 TIMEOUT 的任务重置为 ONGOING
+    statement_update_reset = (
+        update(TimeBlock)
+        .where(TimeBlock.uid == current_user.uid)
+        .where(TimeBlock.status == TimeStatus.TIMEOUT)
+        .where(TimeBlock.time_to == None) # 没有截止时间
+        .values(status=TimeStatus.ONGOING)
+    )
+    session.exec(statement_update_reset)
     
-    session.exec(statement_update)
     session.commit()
     # === 惰性更新逻辑结束 ===
 
@@ -92,9 +98,19 @@ def update_time_block(time_in:TimeBlockUpdate,id:int,current_user:User=Depends(g
     #无权限则403
     if time_block_db.uid!=current_user.uid:
         raise HTTPException(status_code=403, detail="Not enough permissions")
+    
     #部分更新
     update_data=time_in.model_dump(exclude_unset=True)
-    time_block_db.sqlmodel_update(update_data)
+    
+    # 特殊逻辑：如果清除了时间 (time_to 为 None)，且当前状态是 TIMEOUT，则重置为 ONGOING
+    # 注意：update_data 中 time_to 为 None 表示要清除时间
+    if 'time_to' in update_data and update_data['time_to'] is None:
+        if time_block_db.status == TimeStatus.TIMEOUT:
+            update_data['status'] = TimeStatus.ONGOING
+
+    for key, value in update_data.items():
+        setattr(time_block_db, key, value)
+
     #保存
     session.add(time_block_db)
     session.commit()
@@ -159,7 +175,8 @@ def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends
         update_details = time_in.update_dict[time_block.id].model_dump(exclude_unset=True)
         
         # 3.3. 更新 TimeBlock
-        time_block.sqlmodel_update(update_details)
+        for key, value in update_details.items():
+            setattr(time_block, key, value)
         
         # 3.4. 添加到 session 中
         session.add(time_block)
@@ -177,11 +194,6 @@ def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends
 @router.post("/batch/create",response_model=List[TimeBlockRead])
 def create_time_block_batch(times_in:List[TimeBlockCreate],current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
     time_blocks_db=[TimeBlock.model_validate(time,update={"uid":current_user.uid}) for time in times_in]
-    for time in time_blocks_db:
-        # 修正：检查时间是否为空
-        if time.time_from and time.time_to:
-            if time.time_to<=time.time_from:
-                time.time_to=time.time_from+timedelta(hours=1)
     session.add_all(time_blocks_db)
     session.commit()
     for time in time_blocks_db:
