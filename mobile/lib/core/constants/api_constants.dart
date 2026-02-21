@@ -12,6 +12,10 @@ class ApiConstants {
   static const String timeBlocks = "/time/";
   static const String timeBlockSearch = "/time/search";
   
+  // Schedule
+  static const String schedule = "/schedule/";
+  static const String scheduleSearch = "/schedule/search";
+  
   // Stats
   static const String statsDaily = "/stats/daily-time-distribution";
   static const String statsWorkTrend = "/stats/working-duration";

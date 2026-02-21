@@ -7,7 +7,7 @@ from passlib.context import CryptContext
 #常量,应该从环境变量获取,此处开发使用
 SECRET_KEY = "09d25e094faa6ca2556c81" #密钥
 ALGORITHM = "HS256" #加密算法,采用Hash256
-ACCESS_TOKEN_EXPIRE_MINUTES = 180  #token有效期为180min (3小时)
+ACCESS_TOKEN_EXPIRE_DAYS = 30  #token有效期为30天
 #####################
 
 
@@ -34,7 +34,7 @@ def create_access_token(subject: Union[str, Any], expires_delta: timedelta = Non
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.utcnow() + timedelta(days=ACCESS_TOKEN_EXPIRE_DAYS)
     
     # 准备载荷 (Payload)
     # sub (Subject) 是 JWT 标准字段，存放用户 ID

@@ -18,4 +18,7 @@ class User(UserBase,table=True):
     hashed_pwd:str #哈希加密后的密码
     created_time:datetime=Field(default_factory=datetime.now)  #账户创建时间
     last_login:datetime=Field(default_factory=datetime.now)  #最后登录时间
+    #拥有的时间块
     timeblocks:List["TimeBlock"]=Relationship(back_populates="user")  #用户拥有的时间块的id列表
+    #拥有的计划
+    schedules:List["Schedule"]=Relationship(back_populates="user")  #用户拥有的计划的sid列表

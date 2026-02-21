@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/time_block_provider.dart';
 import 'providers/stats_provider.dart';
+import 'providers/schedule_provider.dart'; // 引入 ScheduleProvider
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'services/notification_service.dart';
@@ -33,6 +34,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => TimeBlockProvider()),
         ChangeNotifierProvider(create: (_) => StatsProvider()),
+        ChangeNotifierProvider(create: (_) => ScheduleProvider()), // 注册 ScheduleProvider
       ],
       child: MaterialApp(
         title: 'Chronoer',

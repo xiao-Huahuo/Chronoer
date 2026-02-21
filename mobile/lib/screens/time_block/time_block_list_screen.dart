@@ -11,6 +11,7 @@ import 'block_detail_screen.dart';
 import 'widgets/wave_clipper.dart';
 import 'widgets/time_picker_sheet.dart'; // 引入新组件
 import 'widgets/time_range_dialog.dart'; // 引入新的时间范围选择对话框
+import '../schedule/schedule_screen.dart'; // 引入 ScheduleScreen
 
 class TimeBlockListScreen extends StatefulWidget {
   const TimeBlockListScreen({super.key});
@@ -377,6 +378,11 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                       if (_tabController.index == 1)
                         // 待办页面内容
                         _buildTodoListSliver(provider.blocks)
+                      else if (_tabController.index == 2)
+                        // 计划页面内容 (替换为 ScheduleScreen)
+                        const SliverFillRemaining(
+                          child: ScheduleScreen(),
+                        )
                       else ...[
                         // 总览页面内容
                         SliverToBoxAdapter(

@@ -3,14 +3,20 @@ info:
   title: 默认模块
   description: ''
   version: 1.0.0
-tags: []
+tags:
+  - name: user
+  - name: time-block
+  - name: schedule-rule
+  - name: schedule
+  - name: stats
 paths:
   /users/:
     post:
       summary: 用户注册
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - user
       parameters: []
       requestBody:
         content:
@@ -32,52 +38,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security: []
-  /login/:
-    post:
-      summary: 用户登录
-      deprecated: false
-      description: ''
-      tags: []
-      parameters: []
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                username:
-                  description: 邮箱
-                  example: ''
-                  type: string
-                password:
-                  example: ''
-                  type: string
-            examples: {}
-        required: true
-      responses:
-        '200':
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  access_token:
-                    type: string
-                  token_type:
-                    type: string
-                required:
-                  - access_token
-                  - token_type
-          headers: {}
-      security: []
+      x-apifox-folder: user
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-416728517-run
   /users/me:
     get:
       summary: 获取个人信息
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - user
       parameters: []
       responses:
         '200':
@@ -87,13 +60,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: user
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-417784773-run
     patch:
       summary: 修改个人信息
       deprecated: false
       description: '可修改: 用户名,邮箱,电话号码,密码'
-      tags: []
+      tags:
+        - user
       parameters: []
       requestBody:
         content:
@@ -110,20 +89,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: user
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-417792231-run
   /time/:
     post:
       summary: 创建时间块
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - time-block
       parameters: []
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TimeBlockCreate'
+              $ref: '#/components/schemas/TimeBlockBase'
             examples: {}
         required: true
       responses:
@@ -134,14 +119,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/TimeBlockRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: time-block
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418038916-run
   /time/{id}:
     patch:
       summary: 修改时间块
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - time-block
       parameters:
         - name: id
           in: path
@@ -164,13 +155,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TimeBlockRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: time-block
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418066433-run
     delete:
       summary: 删除单个时间块
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - time-block
       parameters:
         - name: id
           in: path
@@ -186,14 +183,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/TimeBlockRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: time-block
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418150470-run
   /time/search:
     get:
       summary: 查询时间块
       deprecated: false
       description: '5种查询方式: id查询,标题查询,标签查询,状态查询,时间区间查询'
-      tags: []
+      tags:
+        - time-block
       parameters:
         - name: title
           in: query
@@ -239,16 +242,24 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TimeBlockRead'
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeBlockRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: time-block
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418149104-run
   /time/batch/delete:
     post:
       summary: 批量删除时间块
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - time-block
       parameters: []
       requestBody:
         content:
@@ -270,14 +281,20 @@ paths:
                 items:
                   $ref: '#/components/schemas/TimeBlockRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: time-block
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418155289-run
   /time/batch/update:
     post:
       summary: 批量修改时间块
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - time-block
       parameters: []
       requestBody:
         content:
@@ -296,14 +313,20 @@ paths:
                 items:
                   $ref: '#/components/schemas/TimeBlockRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: time-block
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418155864-run
   /time/batch/create:
     post:
       summary: 批量创建时间块
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - time-block
       parameters: []
       requestBody:
         content:
@@ -311,7 +334,7 @@ paths:
             schema:
               type: array
               items:
-                $ref: '#/components/schemas/TimeBlockCreate'
+                $ref: '#/components/schemas/TimeBlockBase'
             examples: {}
         required: true
       responses:
@@ -324,14 +347,367 @@ paths:
                 items:
                   $ref: '#/components/schemas/TimeBlockRead'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: time-block
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418330136-run
+  /schedule-rule/:
+    post:
+      summary: 创建日程条
+      deprecated: false
+      description: ''
+      tags:
+        - schedule-rule
+      parameters:
+        - name: sid
+          in: query
+          description: 所属计划的ID
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleRuleBase'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleRuleRead'
+          headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule-rule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840072-run
+  /schedule-rule/search:
+    get:
+      summary: 查询日程条
+      deprecated: false
+      description: ''
+      tags:
+        - schedule-rule
+      parameters:
+        - name: rid
+          in: query
+          description: 查询此日程条
+          required: false
+          schema:
+            type: integer
+        - name: sid
+          in: query
+          description: 查询此计划旗下的日程条
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleRuleRead'
+          headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule-rule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840089-run
+  /schedule-rule/{rid}:
+    patch:
+      summary: 修改单个日程条
+      deprecated: false
+      description: ''
+      tags:
+        - schedule-rule
+      parameters:
+        - name: rid
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleRuleUpdate'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleRuleRead'
+          headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule-rule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840535-run
+    delete:
+      summary: 删除单个日程条
+      deprecated: false
+      description: ''
+      tags:
+        - schedule-rule
+      parameters:
+        - name: rid
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleRuleRead'
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule-rule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840538-run
+  /schedule-rule/batch/delete:
+    post:
+      summary: 批量删除日程条
+      deprecated: false
+      description: ''
+      tags:
+        - schedule-rule
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: integer
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleRuleRead'
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule-rule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840557-run
+  /schedule/:
+    post:
+      summary: 创建计划
+      deprecated: false
+      description: ''
+      tags:
+        - schedule
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleCreate'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleRead'
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840672-run
+  /schedule/search:
+    get:
+      summary: 查询计划
+      deprecated: false
+      description: ''
+      tags:
+        - schedule
+      parameters:
+        - name: sid
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: integer
+        - name: title
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: tag
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: start_time
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+        - name: end_time
+          in: query
+          description: ''
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleRead'
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840687-run
+  /schedule/{sid}:
+    patch:
+      summary: 修改计划自身属性
+      deprecated: false
+      description: ''
+      tags:
+        - schedule
+      parameters:
+        - name: sid
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleUpdate'
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleRead'
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840728-run
+    delete:
+      summary: 删除计划
+      deprecated: false
+      description: 删除计划以及旗下全部日程,以及每个日程下的时间块
+      tags:
+        - schedule
+      parameters:
+        - name: sid
+          in: path
+          description: ''
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleRead'
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840734-run
+  /schedule/batch/delete:
+    post:
+      summary: 批量删除计划
+      deprecated: false
+      description: ''
+      tags:
+        - schedule
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: integer
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleRead'
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security:
+        - bearer: []
+      x-apifox-folder: schedule
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418840742-run
   /stats/daily-time-distribution:
     get:
       summary: 可视化统计-一天时间分配图
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - stats
       parameters:
         - name: date
           in: query
@@ -345,6 +721,8 @@ paths:
             schema:
               type: object
               properties: {}
+              x-apifox-orders: []
+              x-apifox-ignore-properties: []
             examples: {}
         required: true
       responses:
@@ -355,14 +733,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/DailyTimeDistributionStats'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: stats
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418413658-run
   /stats/working-duration:
     get:
       summary: 可视化统计-工作时长统计图
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - stats
       parameters:
         - name: range_type
           in: query
@@ -379,14 +763,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkingDurationStats'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: stats
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418424301-run
   /stats/today-progress:
     get:
       summary: 可视化统计-今日计划完成进度
       deprecated: false
       description: ''
-      tags: []
+      tags:
+        - stats
       parameters:
         - name: date
           in: query
@@ -400,6 +790,8 @@ paths:
             schema:
               type: object
               properties: {}
+              x-apifox-orders: []
+              x-apifox-ignore-properties: []
             examples: {}
         required: true
       responses:
@@ -410,10 +802,78 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlanTodayProcessionStats'
           headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
       security:
         - bearer: []
+      x-apifox-folder: stats
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-418424415-run
+  /login/:
+    post:
+      summary: 用户登录
+      deprecated: false
+      description: ''
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  description: 邮箱
+                  example: ''
+                  type: string
+                password:
+                  example: ''
+                  type: string
+            examples: {}
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                  token_type:
+                    type: string
+                x-apifox-orders:
+                  - access_token
+                  - token_type
+                required:
+                  - access_token
+                  - token_type
+                x-apifox-ignore-properties: []
+          headers: {}
+          x-apifox-name: 成功
+          x-apifox-ordering: 0
+      security: []
+      x-apifox-folder: ''
+      x-apifox-status: developing
+      x-run-in-apifox: https://app.apifox.com/web/project/7818056/apis/api-416797176-run
 components:
   schemas:
+    Token:
+      type: object
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+      x-apifox-orders:
+        - access_token
+        - token_type
+      required:
+        - access_token
+        - token_type
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
     UserBase:
       type: object
       properties:
@@ -428,10 +888,20 @@ components:
       required:
         - uname
         - email
+        - access
+      x-apifox-orders:
+        - uname
+        - email
         - phone
         - access
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
     UserCreate:
       type: object
+      x-apifox-refs:
+        01KJ03BWKCAAS38T40DHNB0EF4:
+          $ref: '#/components/schemas/UserBase'
+          x-apifox-overrides: {}
       properties:
         uname:
           type: string
@@ -444,13 +914,25 @@ components:
         pwd:
           type: string
       required:
+        - pwd
+        - uname
+        - email
+        - access
+      x-apifox-orders:
+        - 01KJ03BWKCAAS38T40DHNB0EF4
+        - pwd
+      x-apifox-ignore-properties:
         - uname
         - email
         - phone
         - access
-        - pwd
+      x-apifox-folder: ''
     UserRead:
       type: object
+      x-apifox-refs:
+        01KJ03CM7VH0M276S1D4NC69M2:
+          $ref: '#/components/schemas/UserBase'
+          x-apifox-overrides: {}
       properties:
         uname:
           type: string
@@ -467,13 +949,23 @@ components:
         last_login:
           type: string
       required:
+        - uid
+        - created_time
+        - last_login
+        - uname
+        - email
+        - access
+      x-apifox-orders:
+        - 01KJ03CM7VH0M276S1D4NC69M2
+        - uid
+        - created_time
+        - last_login
+      x-apifox-ignore-properties:
         - uname
         - email
         - phone
         - access
-        - uid
-        - created_time
-        - last_login
+      x-apifox-folder: ''
     UserUpdate:
       type: object
       properties:
@@ -485,7 +977,14 @@ components:
           type: string
         pwd:
           type: string
-    TimeBlockBase: &ref_0
+      x-apifox-orders:
+        - uname
+        - email
+        - phone
+        - pwd
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    TimeBlockBase:
       type: object
       properties:
         title:
@@ -504,7 +1003,16 @@ components:
           type: string
         status:
           type: integer
+        has_alarm:
+          type: boolean
       required:
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - status
+      x-apifox-orders:
         - title
         - content
         - comment
@@ -513,14 +1021,19 @@ components:
         - time_from
         - time_to
         - status
-    TimeBlockCreate: *ref_0
+        - has_alarm
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    TimeBlockCreate:
+      $ref: '#/components/schemas/TimeBlockBase'
+      x-apifox-folder: ''
     TimeBlockRead:
       type: object
+      x-apifox-refs:
+        01KJ03GXSPBMRE2YMEEJJRQ5ZY:
+          $ref: '#/components/schemas/TimeBlockBase'
+          x-apifox-overrides: {}
       properties:
-        id:
-          type: integer
-        uid:
-          type: integer
         title:
           type: string
         content:
@@ -537,9 +1050,26 @@ components:
           type: string
         status:
           type: integer
+        has_alarm:
+          type: boolean
+        uid:
+          type: integer
+        id:
+          type: integer
       required:
-        - id
         - uid
+        - id
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - status
+      x-apifox-orders:
+        - 01KJ03GXSPBMRE2YMEEJJRQ5ZY
+        - uid
+        - id
+      x-apifox-ignore-properties:
         - title
         - content
         - comment
@@ -548,7 +1078,41 @@ components:
         - time_from
         - time_to
         - status
-    TimeBlockUpdate: *ref_0
+        - has_alarm
+      x-apifox-folder: ''
+    TimeBlockUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        comment:
+          type: string
+        tag:
+          type: string
+        color:
+          type: string
+        time_from:
+          type: string
+        time_to:
+          type: string
+        status:
+          type: integer
+        has_alarm:
+          type: boolean
+      x-apifox-orders:
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - time_from
+        - time_to
+        - status
+        - has_alarm
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
     TimeBlockUpdateBatch:
       type: object
       properties:
@@ -574,7 +1138,15 @@ components:
                   type: string
                 status:
                   type: integer
-              required:
+                has_alarm:
+                  type: boolean
+              x-apifox-orders:
+                - 01KH6RP9WVTXQKR8119SBEYSKK
+              x-apifox-refs:
+                01KH6RP9WVTXQKR8119SBEYSKK:
+                  $ref: '#/components/schemas/TimeBlockUpdate'
+              description: 字典的键,时间块的id,为int
+              x-apifox-ignore-properties:
                 - title
                 - content
                 - comment
@@ -583,11 +1155,18 @@ components:
                 - time_from
                 - time_to
                 - status
-              description: 字典的键,时间块的id,为int
+                - has_alarm
           required:
             - '{{id}}'
+          x-apifox-orders:
+            - '{{id}}'
+          x-apifox-ignore-properties: []
       required:
         - update_dict
+      x-apifox-orders:
+        - update_dict
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
     DailyTimeDistributionStats:
       type: object
       properties:
@@ -612,6 +1191,13 @@ components:
               - time_to
               - duration
               - color
+            x-apifox-orders:
+              - title
+              - time_from
+              - time_to
+              - duration
+              - color
+            x-apifox-ignore-properties: []
         tags:
           type: array
           items:
@@ -627,9 +1213,19 @@ components:
               - tag
               - total_minutes
               - percentage
+            x-apifox-orders:
+              - tag
+              - total_minutes
+              - percentage
+            x-apifox-ignore-properties: []
       required:
         - blocks
         - tags
+      x-apifox-orders:
+        - blocks
+        - tags
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
     WorkingDurationStats:
       type: object
       properties:
@@ -651,6 +1247,13 @@ components:
         - durations
         - duration_total
         - duration_average
+      x-apifox-orders:
+        - dates
+        - durations
+        - duration_total
+        - duration_average
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
     PlanTodayProcessionStats:
       type: object
       properties:
@@ -676,10 +1279,389 @@ components:
         - ongoing
         - deserted
         - unknown
+      x-apifox-orders:
+        - total
+        - completion_rate
+        - completed
+        - timeout
+        - ongoing
+        - deserted
+        - unknown
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    ScheduleRuleBase:
+      type: object
+      properties:
+        cycle_type:
+          type: string
+          description: |-
+            class CycleType(Enum):
+                DAILY="daily"
+                WEEKLY="weekly"
+                HALF_MONTHLY="half-monthly"
+                MONTHLY="monthly"
+                QUARTERLY="quarterly" #季度
+                HALF_YEARLY="half-yearly" #半年
+                YEARLY="yearly"
+                CUSTOM="custom" #自定义
+                ONCE="once" #单次,表示无循环
+        cycle_values:
+          type: string
+          description: |-
+            #只有当cycle_type为WEEKLY或者CUSTOM,则以下的cycle_values值才有意义
+                #WEEKLY则cycle_values应该为"2,3,4,5"之类,表示星期几多选
+                #CUSTOM则cycle_values应该为"2026-1-30,2026-2-18"之类,表示用户自选日期
+        termination_time:
+          type: string
+        day_time_from:
+          type: string
+          description: '"HH:MM:SS"'
+        day_time_to:
+          type: string
+          description: '"HH:MM:SS"'
+        title:
+          type: string
+        content:
+          type: string
+        comment:
+          type: string
+        tag:
+          type: string
+          description: 应为"tag1,tag2,tag3"等格式
+        color:
+          type: string
+        has_alarm:
+          type: boolean
+      required:
+        - cycle_type
+        - title
+        - content
+        - comment
+        - tag
+        - color
+      x-apifox-orders:
+        - cycle_type
+        - cycle_values
+        - termination_time
+        - day_time_from
+        - day_time_to
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - has_alarm
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    ScheduleRuleCreate:
+      $ref: '#/components/schemas/ScheduleRuleBase'
+      x-apifox-folder: ''
+    ScheduleRuleRead:
+      type: object
+      x-apifox-refs:
+        01KJ03N1Y193ZGJNRDB4N5ESRD:
+          $ref: '#/components/schemas/ScheduleRuleBase'
+          x-apifox-overrides: {}
+      properties:
+        cycle_type:
+          type: string
+          description: |-
+            class CycleType(Enum):
+                DAILY="daily"
+                WEEKLY="weekly"
+                HALF_MONTHLY="half-monthly"
+                MONTHLY="monthly"
+                QUARTERLY="quarterly" #季度
+                HALF_YEARLY="half-yearly" #半年
+                YEARLY="yearly"
+                CUSTOM="custom" #自定义
+                ONCE="once" #单次,表示无循环
+        cycle_values:
+          type: string
+          description: |-
+            #只有当cycle_type为WEEKLY或者CUSTOM,则以下的cycle_values值才有意义
+                #WEEKLY则cycle_values应该为"2,3,4,5"之类,表示星期几多选
+                #CUSTOM则cycle_values应该为"2026-1-30,2026-2-18"之类,表示用户自选日期
+        termination_time:
+          type: string
+        day_time_from:
+          type: string
+          description: '"HH:MM:SS"'
+        day_time_to:
+          type: string
+          description: '"HH:MM:SS"'
+        title:
+          type: string
+        content:
+          type: string
+        comment:
+          type: string
+        tag:
+          type: string
+          description: 应为"tag1,tag2,tag3"等格式
+        color:
+          type: string
+        has_alarm:
+          type: boolean
+        rid:
+          type: integer
+        sid:
+          type: integer
+      required:
+        - rid
+        - sid
+        - cycle_type
+        - title
+        - content
+        - comment
+        - tag
+        - color
+      x-apifox-orders:
+        - 01KJ03N1Y193ZGJNRDB4N5ESRD
+        - rid
+        - sid
+      x-apifox-ignore-properties:
+        - cycle_type
+        - cycle_values
+        - termination_time
+        - day_time_from
+        - day_time_to
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - has_alarm
+      x-apifox-folder: ''
+    ScheduleRuleUpdate:
+      type: object
+      properties:
+        cycle_type:
+          type: string
+        cycle_values:
+          type: string
+        termination_time:
+          type: string
+        day_time_from:
+          type: string
+        day_time_to:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        comment:
+          type: string
+        tag:
+          type: string
+        color:
+          type: string
+        has_alarm:
+          type: boolean
+      x-apifox-orders:
+        - cycle_type
+        - cycle_values
+        - termination_time
+        - day_time_from
+        - day_time_to
+        - title
+        - content
+        - comment
+        - tag
+        - color
+        - has_alarm
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    ScheduleBase:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        color:
+          type: string
+        tag:
+          type: string
+          description: '"tag1,tag2,tag3"'
+        total_rules:
+          type: integer
+        total_timeblocks:
+          type: integer
+        completed:
+          type: integer
+        termination_time:
+          type: string
+      required:
+        - title
+        - description
+        - color
+        - tag
+        - total_rules
+        - total_timeblocks
+        - completed
+      x-apifox-orders:
+        - title
+        - description
+        - color
+        - tag
+        - total_rules
+        - total_timeblocks
+        - completed
+        - termination_time
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
+    ScheduleCreate:
+      type: object
+      x-apifox-refs:
+        01KJ03Y0BR1NPQDAGHX4N6WBCK:
+          $ref: '#/components/schemas/ScheduleBase'
+          x-apifox-overrides: {}
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        color:
+          type: string
+        tag:
+          type: string
+          description: '"tag1,tag2,tag3"'
+        total_rules:
+          type: integer
+        total_timeblocks:
+          type: integer
+        completed:
+          type: integer
+        termination_time:
+          type: string
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleRuleBase'
+      x-apifox-orders:
+        - 01KJ03Y0BR1NPQDAGHX4N6WBCK
+        - rules
+      required:
+        - title
+        - description
+        - color
+        - tag
+        - total_rules
+        - total_timeblocks
+        - completed
+      x-apifox-ignore-properties:
+        - title
+        - description
+        - color
+        - tag
+        - total_rules
+        - total_timeblocks
+        - completed
+        - termination_time
+      x-apifox-folder: ''
+    ScheduleRead:
+      type: object
+      x-apifox-refs:
+        01KJ040CZ0TG0AYWBM21ACK014:
+          $ref: '#/components/schemas/ScheduleBase'
+          x-apifox-overrides: {}
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        color:
+          type: string
+        tag:
+          type: string
+          description: '"tag1,tag2,tag3"'
+        total_rules:
+          type: integer
+        total_timeblocks:
+          type: integer
+        completed:
+          type: integer
+        termination_time:
+          type: string
+        sid:
+          type: integer
+        uid:
+          type: integer
+        created_time:
+          type: string
+        last_modified:
+          type: string
+        generated_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleRuleRead'
+      required:
+        - sid
+        - uid
+        - created_time
+        - last_modified
+        - generated_rules
+        - title
+        - description
+        - color
+        - tag
+        - total_rules
+        - total_timeblocks
+        - completed
+      x-apifox-orders:
+        - 01KJ040CZ0TG0AYWBM21ACK014
+        - sid
+        - uid
+        - created_time
+        - last_modified
+        - generated_rules
+      x-apifox-ignore-properties:
+        - title
+        - description
+        - color
+        - tag
+        - total_rules
+        - total_timeblocks
+        - completed
+        - termination_time
+      x-apifox-folder: ''
+    ScheduleUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        color:
+          type: string
+        tag:
+          type: string
+        total_rules:
+          type: integer
+        total_timeblocks:
+          type: integer
+        completed:
+          type: integer
+        termination_time:
+          type: string
+      x-apifox-orders:
+        - title
+        - description
+        - color
+        - tag
+        - total_rules
+        - total_timeblocks
+        - completed
+        - termination_time
+      x-apifox-ignore-properties: []
+      x-apifox-folder: ''
   responses: {}
   securitySchemes:
     bearer:
       type: http
       scheme: bearer
-servers: []
+servers:
+  - url: http://127.0.0.1:8080
+    description: 开发环境
 security: []
