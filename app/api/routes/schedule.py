@@ -7,6 +7,7 @@ from app.api.deps import get_current_user
 from app.core.database import get_session
 from app.models.schedule import Schedule
 from app.models.schedule_rule import ScheduleRule
+from app.models.time_block import TimeBlock
 from app.models.user import User
 from app.schemas.schedule import ScheduleCreate, ScheduleRead, ScheduleUpdate
 from app.services.schedule_service import delete_schedule_cascade
@@ -84,7 +85,7 @@ def get_schedules(
     
     return schedules
 
-#修改计划自身字段
+#修改计划自身字段 (级联更新规则和时间块)
 @router.patch(path="/{sid}", response_model=ScheduleRead)
 def update_schedule(
     sid: int,
@@ -107,7 +108,52 @@ def update_schedule(
     # 3. 更新时间
     schedule_db.last_modified = datetime.now()
     
-    # 4. 保存
+    # 4. 级联更新逻辑
+    # 4.1 如果颜色改变，更新所有规则和时间块
+    if 'color' in update_data:
+        new_color = update_data['color']
+        # 更新规则
+        for rule in schedule_db.generated_rules:
+            rule.color = new_color
+            session.add(rule)
+            
+            # 更新该规则下的时间块 (仅更新未完成的，或者全部更新视需求而定)
+            # 这里选择全部更新，保持一致性
+            blocks = session.exec(select(TimeBlock).where(TimeBlock.rid == rule.rid)).all()
+            for block in blocks:
+                block.color = new_color
+                session.add(block)
+
+    # 4.2 如果标签改变，更新所有规则和时间块
+    if 'tag' in update_data:
+        new_tag = update_data['tag']
+        for rule in schedule_db.generated_rules:
+            rule.tag = new_tag
+            session.add(rule)
+            
+            blocks = session.exec(select(TimeBlock).where(TimeBlock.rid == rule.rid)).all()
+            for block in blocks:
+                block.tag = new_tag
+                session.add(block)
+
+    # 4.3 如果终止时间改变，更新规则并清理无效时间块
+    if 'termination_time' in update_data:
+        new_term_time = update_data['termination_time']
+        for rule in schedule_db.generated_rules:
+            rule.termination_time = new_term_time
+            session.add(rule)
+            
+            if new_term_time is not None:
+                # 删除超出新终止时间的未来时间块
+                blocks_to_delete = session.exec(
+                    select(TimeBlock)
+                    .where(TimeBlock.rid == rule.rid)
+                    .where(TimeBlock.time_from > new_term_time)
+                ).all()
+                for block in blocks_to_delete:
+                    session.delete(block)
+
+    # 5. 保存
     session.add(schedule_db)
     session.commit()
     session.refresh(schedule_db)

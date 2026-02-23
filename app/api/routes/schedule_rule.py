@@ -54,7 +54,7 @@ def get_schedule_rules(
     rules = session.exec(statement).all()
     return rules
 
-# 修改日程条
+# 修改日程条 (级联更新时间块)
 @router.patch("/{rid}", response_model=ScheduleRuleRead)
 def update_schedule_rule(
     rid: int,
@@ -81,6 +81,48 @@ def update_schedule_rule(
         setattr(rule_db, key, value)
         
     session.add(rule_db)
+    
+    # 3. 级联更新时间块
+    # 3.1 如果标题改变，更新时间块标题
+    if 'title' in update_data:
+        new_title = update_data['title']
+        blocks = session.exec(select(TimeBlock).where(TimeBlock.rid == rid)).all()
+        for block in blocks:
+            block.title = new_title
+            session.add(block)
+            
+    # 3.2 如果内容改变，更新时间块内容
+    if 'content' in update_data:
+        new_content = update_data['content']
+        blocks = session.exec(select(TimeBlock).where(TimeBlock.rid == rid)).all()
+        for block in blocks:
+            block.content = new_content
+            session.add(block)
+            
+    # 3.3 如果标签改变，更新时间块标签
+    if 'tag' in update_data:
+        new_tag = update_data['tag']
+        blocks = session.exec(select(TimeBlock).where(TimeBlock.rid == rid)).all()
+        for block in blocks:
+            block.tag = new_tag
+            session.add(block)
+            
+    # 3.4 如果颜色改变，更新时间块颜色
+    if 'color' in update_data:
+        new_color = update_data['color']
+        blocks = session.exec(select(TimeBlock).where(TimeBlock.rid == rid)).all()
+        for block in blocks:
+            block.color = new_color
+            session.add(block)
+            
+    # 3.5 如果闹钟设置改变，更新时间块闹钟
+    if 'has_alarm' in update_data:
+        new_alarm = update_data['has_alarm']
+        blocks = session.exec(select(TimeBlock).where(TimeBlock.rid == rid)).all()
+        for block in blocks:
+            block.has_alarm = new_alarm
+            session.add(block)
+
     session.commit()
     session.refresh(rule_db)
     

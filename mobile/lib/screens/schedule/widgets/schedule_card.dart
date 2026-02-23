@@ -42,25 +42,46 @@ class ScheduleCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            // 1. 左上角标题
+            // 1. 左上角标题和 Tag (使用 Column 布局)
             Positioned(
-              top: 24,
+              top: 16, // 上移: 24 -> 16
               left: 24,
-              child: Text(
-                schedule.title,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900, // 模拟粗体
-                  color: Colors.black87,
-                  fontFamily: 'Microsoft YaHei', // 尝试指定字体，如果没有则回退
-                ),
+              right: 24, // 限制宽度，防止溢出
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 标题
+                  Text(
+                    schedule.title,
+                    style: const TextStyle(
+                      fontSize: 28, 
+                      color: Colors.black87,
+                      fontFamily: 'Microsoft YaHei', 
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4), // 减小间距: 8 -> 4
+                  // Tag (移到标题下方)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      schedule.tag,
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                  ),
+                ],
               ),
             ),
 
             // 2. 内嵌圆角矩形 (展示第一个日程条)
             // 位置: top 1/3 到 bottom 1/12 (向下拉伸)
             Positioned(
-              top: cardHeight / 3,
+              top: cardHeight / 2.8, // 下移内嵌栏: 1/3 -> 1/2.8 (约 0.357)
               bottom: cardHeight / 12, 
               left: 24,
               right: 24,
@@ -72,23 +93,6 @@ class ScheduleCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: firstRule != null ? _buildRuleContent(firstRule) : _buildEmptyContent(),
-              ),
-            ),
-            
-            // 3. 右上角 Tag (可选，为了美观)
-            Positioned(
-              top: 24,
-              right: 24,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  schedule.tag,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                ),
               ),
             ),
           ],

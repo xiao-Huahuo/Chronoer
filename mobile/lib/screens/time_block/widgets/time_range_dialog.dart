@@ -143,6 +143,10 @@ class _TimeRangeDialogState extends State<TimeRangeDialog> {
                               onSave: (dateTime) {
                                 setState(() {
                                   _endTime = dateTime;
+                                  // 核心逻辑：如果设置了结束时间，且早于开始时间，则自动将开始时间修正为结束时间
+                                  if (_startTime != null && _endTime != null && _endTime!.isBefore(_startTime!)) {
+                                    _startTime = _endTime;
+                                  }
                                 });
                               },
                             ),
@@ -264,7 +268,7 @@ class _TimeRangeDialogState extends State<TimeRangeDialog> {
             const SizedBox(height: 4),
             Text(
               time != null 
-                ? DateFormat('MM-dd\nHH:mm').format(time) 
+                ? DateFormat('yyyy-MM-dd\nHH:mm').format(time) // 修改这里：显示年份
                 : "未设置",
               style: TextStyle(
                 fontWeight: FontWeight.bold,

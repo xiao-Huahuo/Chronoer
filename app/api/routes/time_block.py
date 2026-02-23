@@ -8,7 +8,7 @@ from app.core.database import get_session
 from app.models.time_block import TimeBlock, TimeStatus
 from app.models.user import User
 from app.schemas.time_block import *
-from app.services.time_block_service import sort_time_blocks
+from app.services.time_block_service import sort_time_blocks, check_and_update_status
 
 router=APIRouter()
 
@@ -17,6 +17,10 @@ router=APIRouter()
 def create_time_block(time_in:TimeBlockCreate,current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
     # 关联用户
     time_block_db=TimeBlock.model_validate(time_in,update={"uid":current_user.uid})
+    
+    # 创建时也检查一下状态 (比如创建了一个过去的时间块)
+    check_and_update_status(time_block_db)
+    
     #存入数据库
     session.add(time_block_db)
     session.commit()
@@ -39,29 +43,17 @@ def get_time_blocks(
 
 ):
     # === 惰性更新逻辑 (Lazy Update) ===
+    # 1. 批量更新超时状态 (效率高，保留)
     now = datetime.now()
-    
-    # 1. 将超时的任务标记为 TIMEOUT
     statement_update_timeout = (
         update(TimeBlock)
         .where(TimeBlock.uid == current_user.uid)
-        .where(TimeBlock.status == TimeStatus.ONGOING) # 修正：使用 ONGOING (1) 而不是 planning
-        .where(TimeBlock.time_to != None) # 只更新有截止时间的任务
+        .where(TimeBlock.status == TimeStatus.ONGOING)
+        .where(TimeBlock.time_to != None)
         .where(TimeBlock.time_to < now)
         .values(status=TimeStatus.TIMEOUT)
     )
     session.exec(statement_update_timeout)
-
-    # 2. 将已清除时间且状态为 TIMEOUT 的任务重置为 ONGOING
-    statement_update_reset = (
-        update(TimeBlock)
-        .where(TimeBlock.uid == current_user.uid)
-        .where(TimeBlock.status == TimeStatus.TIMEOUT)
-        .where(TimeBlock.time_to == None) # 没有截止时间
-        .values(status=TimeStatus.ONGOING)
-    )
-    session.exec(statement_update_reset)
-    
     session.commit()
     # === 惰性更新逻辑结束 ===
 
@@ -85,6 +77,17 @@ def get_time_blocks(
     #执行查询
     blocks = session.exec(statement).all()
     
+    # 遍历更新状态 (确保所有状态都是最新的)
+    for block in blocks:
+        check_and_update_status(block)
+        # 注意：这里不需要 session.add(block)，因为对象已经在 session 中
+        # 也不需要立即 commit，因为这只是读取操作，状态变更会在内存中生效
+        # 如果希望持久化这些变更，可以在这里 commit，或者依赖下次操作
+        # 为了保证数据一致性，建议 commit
+        session.add(block)
+    
+    session.commit()
+    
     # 使用业务层排序逻辑
     return sort_time_blocks(blocks)
 
@@ -102,14 +105,13 @@ def update_time_block(time_in:TimeBlockUpdate,id:int,current_user:User=Depends(g
     #部分更新
     update_data=time_in.model_dump(exclude_unset=True)
     
-    # 特殊逻辑：如果清除了时间 (time_to 为 None)，且当前状态是 TIMEOUT，则重置为 ONGOING
-    # 注意：update_data 中 time_to 为 None 表示要清除时间
-    if 'time_to' in update_data and update_data['time_to'] is None:
-        if time_block_db.status == TimeStatus.TIMEOUT:
-            update_data['status'] = TimeStatus.ONGOING
-
+    # 应用更新
     for key, value in update_data.items():
         setattr(time_block_db, key, value)
+
+    # 统一调用 Service 层逻辑检查并更新状态
+    # 这会处理所有情况：超时变进行中，进行中变超时，清除时间等
+    check_and_update_status(time_block_db)
 
     #保存
     session.add(time_block_db)
@@ -178,7 +180,10 @@ def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends
         for key, value in update_details.items():
             setattr(time_block, key, value)
         
-        # 3.4. 添加到 session 中
+        # 3.4. 检查状态
+        check_and_update_status(time_block)
+
+        # 3.5. 添加到 session 中
         session.add(time_block)
     
     # 4. 提交更改
@@ -194,6 +199,10 @@ def update_time_block_batch(time_in:TimeBlockUpdateBatch,session:Session=Depends
 @router.post("/batch/create",response_model=List[TimeBlockRead])
 def create_time_block_batch(times_in:List[TimeBlockCreate],current_user:User=Depends(get_current_user),session:Session=Depends(get_session)):
     time_blocks_db=[TimeBlock.model_validate(time,update={"uid":current_user.uid}) for time in times_in]
+    
+    for time in time_blocks_db:
+        check_and_update_status(time)
+        
     session.add_all(time_blocks_db)
     session.commit()
     for time in time_blocks_db:

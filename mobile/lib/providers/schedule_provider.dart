@@ -25,6 +25,37 @@ class ScheduleProvider with ChangeNotifier {
     }
   }
 
+  Future<bool> updateSchedule(int sid, Map<String, dynamic> updates) async {
+    try {
+      final updatedSchedule = await _service.updateSchedule(sid, updates);
+      final index = _schedules.indexWhere((s) => s.sid == sid);
+      if (index != -1) {
+        // 更新列表中的数据，但保留原来的 rules (因为 update 接口可能不返回 rules，或者我们不想全量刷新)
+        // 这里假设后端返回了完整的 Schedule 对象
+        _schedules[index] = updatedSchedule;
+        notifyListeners();
+      }
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> deleteSchedule(int sid) async {
+    try {
+      await _service.deleteSchedule(sid);
+      _schedules.removeWhere((s) => s.sid == sid);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
   void _setLoading(bool value) {
     _isLoading = value;
     notifyListeners();

@@ -1,6 +1,45 @@
 from typing import List
+from datetime import datetime
 from app.models.time_block import TimeBlock
 from app.models.time_status import TimeStatus
+
+def check_and_update_status(block: TimeBlock) -> None:
+    """
+    检查并更新单个时间块的状态。
+    逻辑：
+    1. 如果状态是 COMPLETED 或 DESERTED，不自动变更。
+    2. 如果有结束时间且已过期 -> TIMEOUT。
+    3. 如果没有结束时间，或结束时间在未来 -> ONGOING。
+    """
+    # 已完成或已废弃的不自动变
+    if block.status in (TimeStatus.COMPLETED, TimeStatus.DESERTED):
+        return
+
+    now = datetime.now()
+    
+    # 如果有结束时间
+    if block.time_to:
+        # 确保 time_to 是 naive datetime 以便比较
+        time_to = block.time_to
+        if time_to.tzinfo is not None:
+            time_to = time_to.replace(tzinfo=None)
+            
+        # 打印调试日志
+        print(f"[Status Check] ID:{block.id} Title:{block.title} TimeTo:{time_to} Now:{now} CurrentStatus:{block.status}")
+            
+        if time_to < now:
+            if block.status != TimeStatus.TIMEOUT:
+                print(f"  -> Changing to TIMEOUT")
+                block.status = TimeStatus.TIMEOUT
+        else:
+            if block.status != TimeStatus.ONGOING:
+                print(f"  -> Changing to ONGOING")
+                block.status = TimeStatus.ONGOING
+    else:
+        # 没有结束时间，默认为进行中
+        if block.status != TimeStatus.ONGOING:
+            print(f"  -> Changing to ONGOING (No end time)")
+            block.status = TimeStatus.ONGOING
 
 def sort_time_blocks(blocks: List[TimeBlock]) -> List[TimeBlock]:
     """
@@ -41,14 +80,6 @@ def sort_time_blocks(blocks: List[TimeBlock]) -> List[TimeBlock]:
         char_code = 0
         
         if title:
-            # 逐字符比较比较复杂，这里简化为只比较首字母，
-            # 如果需要完全一致的逐字符比较，Python 字符串默认比较是 ASCII 码 (0-9 < A-Z < a-z)
-            # 但需求是 0-9 < a-z < A-Z
-            # 所以我们需要转换一下
-            
-            # 这里为了简化且满足主要需求，我们构建一个自定义的比较字符串
-            # 或者直接返回 tuple 进行比较
-            
             c = title[0]
             code = ord(c)
             
@@ -65,8 +96,6 @@ def sort_time_blocks(blocks: List[TimeBlock]) -> List[TimeBlock]:
                 char_weight = 3
                 char_code = code
         
-        # 返回一个元组，Python 会依次比较元组中的元素
         return (status_weight, has_time, time_val, char_weight, char_code, title)
 
-    # 使用 sorted 函数进行排序，不改变原列表，返回新列表
     return sorted(blocks, key=get_sort_key)

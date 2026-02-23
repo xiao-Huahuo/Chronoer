@@ -16,4 +16,24 @@ class ScheduleService {
       rethrow;
     }
   }
+
+  Future<Schedule> updateSchedule(int sid, Map<String, dynamic> updates) async {
+    try {
+      final response = await _dio.patch(
+        '${ApiConstants.schedule}$sid',
+        data: updates,
+      );
+      return Schedule.fromJson(response.data);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> deleteSchedule(int sid) async {
+    try {
+      await _dio.delete('${ApiConstants.schedule}$sid');
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

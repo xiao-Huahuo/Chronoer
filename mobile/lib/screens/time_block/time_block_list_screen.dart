@@ -258,8 +258,13 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
               updates['status'] = TimeStatus.planning.value;
             }
             
-            await Provider.of<TimeBlockProvider>(context, listen: false)
-                .editBlock(block.id!, updates);
+            final provider = Provider.of<TimeBlockProvider>(context, listen: false);
+            await provider.editBlock(block.id!, updates);
+            
+            // 强制刷新列表，以获取后端计算后的最新状态 (如超时变进行中)
+            if (mounted) {
+              provider.fetchBlocks();
+            }
           },
         );
       },
