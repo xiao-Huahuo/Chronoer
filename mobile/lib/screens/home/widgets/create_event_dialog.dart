@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../providers/time_block_provider.dart';
 import '../../../models/time_block.dart';
+import '../../time_block/widgets/time_picker_sheet.dart';
 
 class CreateEventDialog extends StatefulWidget {
   const CreateEventDialog({super.key});
@@ -87,35 +88,35 @@ class _CreateEventDialogState extends State<CreateEventDialog> with SingleTicker
 
   Future<void> _selectDateTime(bool isStart) async {
     final initialDate = isStart ? _startTime : _endTime;
-    final date = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2030),
-    );
     
-    if (date != null && mounted) {
-      final time = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay.fromDateTime(initialDate),
-      );
-      
-      if (time != null) {
-        setState(() {
-          final newDateTime = DateTime(
-            date.year, date.month, date.day, time.hour, time.minute
-          );
-          if (isStart) {
-            _startTime = newDateTime;
-            if (_endTime.isBefore(_startTime)) {
-              _endTime = _startTime.add(const Duration(hours: 1));
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => TimePickerSheet(
+        title: isStart ? "选择开始时间" : "选择结束时间",
+        initialTime: initialDate,
+        onSave: (dateTime) {
+          if (dateTime == null) return;
+          
+          setState(() {
+            if (isStart) {
+              _startTime = dateTime;
+              // 逻辑：如果结束时间早于开始时间，自动调整结束时间为开始时间
+              if (_endTime.isBefore(_startTime)) {
+                _endTime = _startTime;
+              }
+            } else {
+              _endTime = dateTime;
+              // 逻辑：如果结束时间早于开始时间，自动调整开始时间为结束时间
+              if (_endTime.isBefore(_startTime)) {
+                _startTime = _endTime;
+              }
             }
-          } else {
-            _endTime = newDateTime;
-          }
-        });
-      }
-    }
+          });
+        },
+      ),
+    );
   }
 
   void _toggleColorOptions() {
@@ -174,7 +175,8 @@ class _CreateEventDialogState extends State<CreateEventDialog> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    final dateFormat = DateFormat('MM-dd HH:mm');
+    // 修改日期格式，增加年份显示
+    final dateFormat = DateFormat('yyyy-MM-dd HH:mm');
     final bool isTitleEmpty = _titleController.text.isEmpty;
 
     return Dialog(

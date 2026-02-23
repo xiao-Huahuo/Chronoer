@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +13,7 @@ import 'widgets/wave_clipper.dart';
 import 'widgets/time_picker_sheet.dart'; // 引入新组件
 import 'widgets/time_range_dialog.dart'; // 引入新的时间范围选择对话框
 import '../schedule/schedule_screen.dart'; // 引入 ScheduleScreen
+import '../home/widgets/create_event_dialog.dart'; // 引入创建待办对话框
 
 class TimeBlockListScreen extends StatefulWidget {
   const TimeBlockListScreen({super.key});
@@ -54,6 +56,9 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   
   // 新增：控制是否显示已完成待办
   bool _showCompleted = true;
+  
+  // 新增：控制总览页是否显示已完成
+  bool _showCompletedOverview = false;
   
   final Stream<int> _hintStream = Stream.periodic(const Duration(seconds: 3), (count) {
     return count % _kSearchHints.length;
@@ -269,6 +274,35 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
         );
       },
     );
+  }
+
+  void _showSettingsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return _TodoSettingsDialog(
+          initialShowCompleted: _showCompleted,
+          onChanged: (val) {
+            setState(() {
+              _showCompleted = val;
+            });
+          },
+        );
+      },
+    );
+  }
+
+  // 新增：处理添加待办
+  Future<void> _handleAddTodo() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => const CreateEventDialog(),
+    );
+    
+    if (result == true && mounted) {
+      Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("待办已创建")));
+    }
   }
 
   @override
@@ -497,30 +531,56 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                     ),
                   ),
                   
-                  // 右上角：显示已完成开关
+                  // 右上角：加号按钮 (新增)
                   Positioned(
-                    top: -20,
-                    right: 0,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text("显示已完成待办", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)), // 修改文案和字号
-                        Transform.scale(
-                          scale: 0.5, // 缩小开关
-                          child: Switch(
-                            value: _showCompleted,
-                            activeColor: Colors.white,
-                            activeTrackColor: Colors.white.withOpacity(0.3),
-                            inactiveThumbColor: Colors.grey,
-                            inactiveTrackColor: Colors.white.withOpacity(0.1),
-                            onChanged: (val) {
-                              setState(() {
-                                _showCompleted = val;
-                              });
-                            },
-                          ),
+                    top: -14, // 稍微上移以对齐中心
+                    right: 48, // 靠近齿轮
+                    child: InkWell(
+                      onTap: _handleAddTodo,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.add, color: Colors.white, size: 28),
+                      ),
+                    ),
+                  ),
+
+                  // 右上角：设置齿轮 (六边形线框 + 圆环)
+                  Positioned(
+                    top: -10, // 微调 top
+                    right: 16, // 向左偏移
+                    child: InkWell(
+                      onTap: _showSettingsDialog,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        width: 24, // 缩小尺寸
+                        height: 24,
+                        alignment: Alignment.center,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // 绘制六边形线框 (圆角)
+                            CustomPaint(
+                              size: const Size(20, 20), // 缩小尺寸
+                              painter: _HexagonPainter(
+                                color: Colors.white, 
+                                style: PaintingStyle.stroke 
+                              ),
+                            ),
+                            // 中间的圆环
+                            Container(
+                              width: 8, // 缩小: 12 -> 8
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 1.5), // 圆环
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   
@@ -542,159 +602,12 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                       mainAxisSize: MainAxisSize.min, // 关键：适应内容高度，防止无限高度错误
                       children: List.generate(todoBlocks.length, (i) {
                         final block = todoBlocks[i];
-                        final isDone = block.status == TimeStatus.completed || block.status == TimeStatus.deserted;
-                        final isTimeout = block.status == TimeStatus.timeout;
-                        final isDeserted = block.status == TimeStatus.deserted;
-                        
-                        // 标题样式
-                        Color titleColor = Colors.black;
-                        FontWeight titleWeight = FontWeight.w500;
-                        TextDecoration? decoration;
-                        
-                        if (isDone) {
-                          titleColor = Colors.grey;
-                          decoration = TextDecoration.lineThrough;
-                        } else if (isTimeout) {
-                          titleColor = Colors.red;
-                          titleWeight = FontWeight.bold;
-                        }
-
-                        final blockColor = _parseColor(block.color);
-                        
-                        // 状态颜色逻辑
-                        Color statusColor;
-                        if (isDeserted) {
-                          statusColor = Colors.grey;
-                        } else if (isDone) {
-                          statusColor = Colors.green;
-                        } else {
-                          statusColor = block.status.color;
-                        }
-
-                        return Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              child: Row(
-                                children: [
-                                  // 左侧小圆形 (黑色边框)
-                                  InkWell(
-                                    onTap: () => _toggleBlockStatus(block),
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Container(
-                                      width: 24, // 增加点击区域
-                                      height: 24,
-                                      alignment: Alignment.center,
-                                      child: Container(
-                                        width: 16,
-                                        height: 16,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: isDone ? Colors.grey : Colors.black, // 黑色边框
-                                            width: 1.5,
-                                          ),
-                                          color: isDone ? Colors.grey.withOpacity(0.2) : null,
-                                        ),
-                                        child: isDone 
-                                            ? const Icon(Icons.check, size: 10, color: Colors.grey) 
-                                            : null,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8), // 调整间距
-                                  
-                                  // 标题 (宽度很窄，约屏幕一半)
-                                  Expanded(
-                                    flex: 6, // 调整 flex 比例：4 -> 6
-                                    child: Text(
-                                      block.title,
-                                      style: TextStyle(
-                                        color: titleColor,
-                                        decoration: decoration,
-                                        decorationColor: Colors.grey, // 显式设置删除线颜色
-                                        decorationThickness: 2.0, // 加粗删除线
-                                        fontSize: 14,
-                                        fontWeight: titleWeight,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  
-                                  // 分隔符 "|" (黑色)
-                                  Container(
-                                    width: 1,
-                                    height: 16,
-                                    color: Colors.black, // 黑色分隔符
-                                    margin: const EdgeInsets.symmetric(horizontal: 12),
-                                  ),
-                                  
-                                  // 右侧状态和颜色点
-                                  Expanded(
-                                    flex: 4, // 调整 flex 比例：5 -> 4
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        // 新增：闹钟图标 (仅在未完成/未废弃时显示)
-                                        if (!isDone) ...[
-                                          _AlarmIcon(
-                                            hasTime: block.timeFrom != null || block.timeTo != null,
-                                            hasAlarm: block.hasAlarm, // 传递闹钟状态
-                                            onTap: () => _pickTimeRange(block),
-                                          ),
-                                          const SizedBox(width: 2), // 减小间距 4 -> 2
-                                        ],
-
-                                        // 新增：垃圾桶图标 (仅在未完成/未废弃时显示)
-                                        if (!isDone) ...[
-                                          _DeleteIcon(
-                                            onTap: () => _discardBlock(block),
-                                          ),
-                                          const SizedBox(width: 2), // 减小间距 4 -> 2
-                                        ],
-
-                                        // 状态文字 + 颜色框
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: statusColor, width: 1), // 使用计算后的颜色
-                                            borderRadius: BorderRadius.circular(8), // 运动场圆角
-                                          ),
-                                          child: Text(
-                                            block.status.label,
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              color: statusColor, // 使用计算后的颜色
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        // 颜色圆点 (保留)
-                                        Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: BoxDecoration(
-                                            color: blockColor,
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            // 分割线 (最后一行不显示)
-                            if (i < todoBlocks.length - 1)
-                              const Divider(
-                                height: 1, 
-                                color: Colors.black, // 黑线隔开
-                                indent: 16, 
-                                endIndent: 16,
-                                thickness: 1.5, // 加粗
-                              ),
-                          ],
+                        return _TodoItem(
+                          block: block,
+                          isLast: i == todoBlocks.length - 1,
+                          onStatusToggle: () => _toggleBlockStatus(block),
+                          onTimePick: () => _pickTimeRange(block),
+                          onDiscard: () => _discardBlock(block),
                         );
                       }),
                     ),
@@ -717,6 +630,11 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
       filteredBlocks = blocks.where((b) => b.tag == "待办" || b.tag == "事件").toList();
     } else if (_tabController.index == 2) {
       filteredBlocks = blocks.where((b) => b.tag == "计划").toList();
+    }
+    
+    // 新增：根据开关过滤已完成/已废弃
+    if (!_showCompletedOverview) {
+      filteredBlocks = filteredBlocks.where((b) => b.status != TimeStatus.completed && b.status != TimeStatus.deserted).toList();
     }
 
     final sortedBlocks = List<TimeBlock>.from(filteredBlocks);
@@ -751,80 +669,113 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
 
         final double targetHeight = _isExpanded ? expandedHeight : collapsedHeight;
 
-        return AnimatedContainer(
-          key: _circleSectionKey,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          height: targetHeight,
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
-              )
-            ],
-          ),
-          clipBehavior: Clip.hardEdge, 
-          child: Stack(
-            children: [
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 32, 16, 16 + buttonHeight), 
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 4, 
-                  childAspectRatio: 0.7, // 对应调整宽高比
-                ),
-                itemCount: displayCount,
-                itemBuilder: (context, index) {
-                  return _buildBlockCircleItem(sortedBlocks[index]);
-                },
+        return Stack(
+          clipBehavior: Clip.none, // 允许开关溢出
+          children: [
+            // 晶体块容器 (放在底层)
+            AnimatedContainer(
+              key: _circleSectionKey,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              height: targetHeight,
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  )
+                ],
               ),
-              if (showExpandButton) ...[
-                Positioned(
-                  bottom: 4,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: InkWell(
-                      onTap: _toggleExpand,
-                      borderRadius: BorderRadius.circular(15),
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        child: Icon(
-                          _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                          color: Colors.grey,
-                          size: 24,
+              clipBehavior: Clip.hardEdge, 
+              child: Stack(
+                children: [
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 32, 16, 16 + buttonHeight), 
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 4, 
+                      childAspectRatio: 0.7, // 对应调整宽高比
+                    ),
+                    itemCount: displayCount,
+                    itemBuilder: (context, index) {
+                      return _buildBlockCircleItem(sortedBlocks[index]);
+                    },
+                  ),
+                  if (showExpandButton) ...[
+                    Positioned(
+                      bottom: 4,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: InkWell(
+                          onTap: _toggleExpand,
+                          borderRadius: BorderRadius.circular(15),
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                              color: Colors.grey,
+                              size: 24,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  top: 4,
-                  right: 16,
-                  child: TextButton(
-                    onPressed: _toggleExpand,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(50, 20),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    Positioned(
+                      top: 4,
+                      right: 16,
+                      child: TextButton(
+                        onPressed: _toggleExpand,
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(50, 20),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          _isExpanded ? "回到预览 <" : "显示全部 >",
+                          style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        ),
+                      ),
                     ),
-                    child: Text(
-                      _isExpanded ? "回到预览 <" : "显示全部 >",
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  ],
+                ],
+              ),
+            ),
+
+            // 开关 (放在顶层，确保可点击)
+            Positioned(
+              top: -9,
+              left: 36, // 调整左边距
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text("显示已完成", style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)), // 字体 12, 颜色 grey
+                  Transform.scale(
+                    scale: 0.5, // 修改这里：从 0.6 改为 0.5
+                    child: Switch(
+                      value: _showCompletedOverview,
+                      activeColor: const Color(0xFF5858BC), // 主题色
+                      activeTrackColor: const Color(0xFF5858BC).withOpacity(0.3),
+                      inactiveThumbColor: Colors.grey,
+                      inactiveTrackColor: Colors.grey.withOpacity(0.1),
+                      onChanged: (val) {
+                        setState(() {
+                          _showCompletedOverview = val;
+                        });
+                      },
                     ),
                   ),
-                ),
-              ],
-            ],
-          ),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );
@@ -1066,6 +1017,340 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   }
 }
 
+// 提取的待办事项 Widget
+class _TodoItem extends StatelessWidget {
+  final TimeBlock block;
+  final bool isLast;
+  final VoidCallback onStatusToggle;
+  final VoidCallback? onTimePick;
+  final VoidCallback? onDiscard;
+
+  const _TodoItem({
+    required this.block,
+    required this.isLast,
+    required this.onStatusToggle,
+    this.onTimePick,
+    this.onDiscard,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDone = block.status == TimeStatus.completed || block.status == TimeStatus.deserted;
+    final isTimeout = block.status == TimeStatus.timeout;
+    final isDeserted = block.status == TimeStatus.deserted;
+
+    // 标题样式
+    Color titleColor = Colors.black;
+    FontWeight titleWeight = FontWeight.w500;
+    TextDecoration? decoration;
+
+    if (isDone) {
+      titleColor = Colors.grey;
+      decoration = TextDecoration.lineThrough;
+    } else if (isTimeout) {
+      titleColor = Colors.red;
+      titleWeight = FontWeight.bold;
+    }
+
+    final blockColor = _parseColor(block.color);
+
+    // 状态颜色逻辑
+    Color statusColor;
+    if (isDeserted) {
+      statusColor = Colors.grey;
+    } else if (isDone) {
+      statusColor = Colors.green;
+    } else {
+      statusColor = block.status.color;
+    }
+
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              // 左侧小圆形 (黑色边框)
+              InkWell(
+                onTap: onStatusToggle,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 24, // 增加点击区域
+                  height: 24,
+                  alignment: Alignment.center,
+                  child: Container(
+                    width: 16,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDone ? Colors.grey : Colors.black, // 黑色边框
+                        width: 1.5,
+                      ),
+                      color: isDone ? Colors.grey.withOpacity(0.2) : null,
+                    ),
+                    child: isDone
+                        ? const Icon(Icons.check, size: 10, color: Colors.grey)
+                        : null,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8), // 调整间距
+
+              // 标题 (使用 Expanded 占据剩余空间)
+              Expanded(
+                child: Text(
+                  block.title,
+                  style: TextStyle(
+                    color: titleColor,
+                    decoration: decoration,
+                    decorationColor: Colors.grey, // 显式设置删除线颜色
+                    decorationThickness: 2.0, // 加粗删除线
+                    fontSize: 14,
+                    fontWeight: titleWeight,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+
+              const SizedBox(width: 8), // 标题和右侧的间距
+
+              // 分隔符 "|" (黑色)
+              Container(
+                width: 1,
+                height: 16,
+                color: Colors.black, // 黑色分隔符
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+              
+              const SizedBox(width: 4),
+
+              // 右侧状态和颜色点 (不使用 Expanded，自然撑开)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 闹钟图标 (仅在未完成/未废弃时显示)
+                  if (!isDone && onTimePick != null) ...[
+                    _AlarmIcon(
+                      hasTime: block.timeFrom != null || block.timeTo != null,
+                      hasAlarm: block.hasAlarm, // 传递闹钟状态
+                      onTap: onTimePick!,
+                    ),
+                    const SizedBox(width: 2), // 减小间距 4 -> 2
+                  ],
+
+                  // 垃圾桶图标 (仅在未完成/未废弃时显示)
+                  if (!isDone && onDiscard != null) ...[
+                    _DeleteIcon(
+                      onTap: onDiscard!,
+                    ),
+                    const SizedBox(width: 2), // 减小间距 4 -> 2
+                  ],
+
+                  // 状态文字 + 颜色框
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: statusColor, width: 1), // 使用计算后的颜色
+                      borderRadius: BorderRadius.circular(8), // 运动场圆角
+                    ),
+                    child: Text(
+                      block.status.label,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: statusColor, // 使用计算后的颜色
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  // 颜色圆点 (保留)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: blockColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        // 分割线 (最后一行不显示)
+        if (!isLast)
+          const Divider(
+            height: 1,
+            color: Colors.black, // 黑线隔开
+            indent: 16,
+            endIndent: 16,
+            thickness: 1.5, // 加粗
+          ),
+      ],
+    );
+  }
+
+  Color _parseColor(String hexColor) {
+    try {
+      hexColor = hexColor.toUpperCase().replaceAll("#", "");
+      if (hexColor.length == 6) {
+        hexColor = "FF$hexColor";
+      }
+      return Color(int.parse(hexColor, radix: 16));
+    } catch (e) {
+      return Colors.blue;
+    }
+  }
+}
+
+// 待办插件设置对话框
+class _TodoSettingsDialog extends StatefulWidget {
+  final bool initialShowCompleted;
+  final ValueChanged<bool> onChanged;
+
+  const _TodoSettingsDialog({
+    required this.initialShowCompleted,
+    required this.onChanged,
+  });
+
+  @override
+  State<_TodoSettingsDialog> createState() => _TodoSettingsDialogState();
+}
+
+class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
+  late bool _showCompleted;
+
+  @override
+  void initState() {
+    super.initState();
+    _showCompleted = widget.initialShowCompleted;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // 模拟数据用于预览
+    final previewBlockOngoing = TimeBlock(
+      id: -1,
+      title: "去超市买菜",
+      content: "",
+      comment: "",
+      tag: "待办",
+      color: "#3498db",
+      status: TimeStatus.planning,
+      hasAlarm: true,
+      timeFrom: DateTime.now(),
+    );
+
+    final previewBlockCompleted = TimeBlock(
+      id: -2,
+      title: "取快递",
+      content: "",
+      comment: "",
+      tag: "待办",
+      color: "#2ecc71",
+      status: TimeStatus.completed,
+    );
+
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "待办插件设置",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 20),
+            
+            const Text("待办样貌", style: TextStyle(fontSize: 14, color: Colors.grey)),
+            const SizedBox(height: 8),
+            
+            // 预览区域
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 5,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  _TodoItem(
+                    block: previewBlockOngoing,
+                    isLast: !_showCompleted, // 如果不显示已完成，这就是最后一个
+                    onStatusToggle: () {}, // 预览模式不响应
+                    onTimePick: () {},
+                    onDiscard: () {},
+                  ),
+                  if (_showCompleted)
+                    _TodoItem(
+                      block: previewBlockCompleted,
+                      isLast: true,
+                      onStatusToggle: () {},
+                      onTimePick: null, // 已完成不显示闹钟
+                      onDiscard: null, // 已完成不显示删除
+                    ),
+                ],
+              ),
+            ),
+            
+            const SizedBox(height: 12), // 24 -> 12
+            const Divider(),
+            
+            // 开关区域 (自定义布局)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4.0), // 8 -> 4
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // 左侧文字：缩小，靠左
+                  const Text(
+                    "显示已完成待办", 
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                  ),
+                  // 右侧开关：缩小，靠右
+                  Transform.scale(
+                    scale: 0.6, // 缩小一倍 (0.6 左右比较合适，太小看不清)
+                    child: Switch(
+                      value: _showCompleted,
+                      activeColor: const Color(0xFF5858BC),
+                      onChanged: (val) {
+                        setState(() {
+                          _showCompleted = val;
+                        });
+                        widget.onChanged(val);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("关闭", style: TextStyle(color: Color(0xFF5858BC))),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // 待办列表 Tab Painter
 class _TodoListTabPainter extends CustomPainter {
   @override
@@ -1094,6 +1379,72 @@ class _TodoListTabPainter extends CustomPainter {
     canvas.drawPath(path, paint);
   }
 
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// 六边形 Painter (实心)
+class _HexagonPainter extends CustomPainter {
+  final Color color;
+  final PaintingStyle style;
+
+  _HexagonPainter({required this.color, this.style = PaintingStyle.fill}); // 改为 fill
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = style
+      ..strokeWidth = 2; // 增加线宽
+    
+    final path = Path();
+    final w = size.width;
+    final h = size.height;
+    final centerX = w / 2;
+    final centerY = h / 2;
+    final radius = w / 2;
+    const double cornerRadius = 1.0; // 修改这里：3.0 -> 1.0
+
+    final List<Offset> points = [];
+    for (int i = 0; i < 6; i++) {
+      double angle = (60 * i - 30) * math.pi / 180;
+      points.add(Offset(
+        centerX + radius * math.cos(angle),
+        centerY + radius * math.sin(angle),
+      ));
+    }
+
+    // 绘制圆角路径
+    for (int i = 0; i < 6; i++) {
+      Offset current = points[i];
+      Offset next = points[(i + 1) % 6];
+      Offset prev = points[(i - 1 + 6) % 6];
+
+      // 计算控制点方向向量
+      Offset toPrev = prev - current;
+      double distPrev = toPrev.distance;
+      Offset vecPrev = toPrev / distPrev;
+
+      Offset toNext = next - current;
+      double distNext = toNext.distance;
+      Offset vecNext = toNext / distNext;
+
+      // 起点和终点
+      Offset start = current + vecPrev * cornerRadius;
+      Offset end = current + vecNext * cornerRadius;
+
+      if (i == 0) {
+        path.moveTo(start.dx, start.dy);
+      } else {
+        path.lineTo(start.dx, start.dy);
+      }
+      path.quadraticBezierTo(current.dx, current.dy, end.dx, end.dy);
+    }
+    path.close();
+    
+    canvas.drawPath(path, paint);
+  }
+  
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
