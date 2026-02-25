@@ -48,7 +48,7 @@ def get_time_blocks(
     statement_update_timeout = (
         update(TimeBlock)
         .where(TimeBlock.uid == current_user.uid)
-        .where(TimeBlock.status == TimeStatus.ONGOING)
+        .where(TimeBlock.status.in_([TimeStatus.ONGOING, TimeStatus.NONE]))
         .where(TimeBlock.time_to != None)
         .where(TimeBlock.time_to < now)
         .values(status=TimeStatus.TIMEOUT)
