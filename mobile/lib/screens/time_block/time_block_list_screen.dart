@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 // 移除 easy_refresh 引用，回退到 RefreshIndicator
-// import 'package:easy_refresh/easy_refresh.dart'; 
+// import 'package:easy_refresh/easy_refresh.dart';
 import '../../providers/time_block_provider.dart';
 import '../../models/time_block.dart';
 import 'create_block_screen.dart';
@@ -67,16 +67,16 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   double _scrollOffset = 0.0;
   bool _isExpanded = false;
   final GlobalKey _circleSectionKey = GlobalKey();
-  
+
   // 新增：控制是否显示已完成待办
   bool _showCompleted = true;
-  
+
   // 新增：控制总览页是否显示已完成
   bool _showCompletedOverview = false;
-  
+
   // 新增：待办样式
   TodoStyle _todoStyle = TodoStyle.list;
-  
+
   final Stream<int> _hintStream = Stream.periodic(const Duration(seconds: 3), (count) {
     return count % _kSearchHints.length;
   }).asBroadcastStream();
@@ -181,17 +181,17 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     // 数字 0~9 > 小写 a~z > 大写 A~Z > 其他
     String titleA = a.title;
     String titleB = b.title;
-    
+
     if (titleA.isEmpty && titleB.isEmpty) return 0;
     if (titleA.isEmpty) return 1;
     if (titleB.isEmpty) return -1;
 
     int minLen = titleA.length < titleB.length ? titleA.length : titleB.length;
-    
+
     for (int i = 0; i < minLen; i++) {
       String charA = titleA[i];
       String charB = titleB[i];
-      
+
       if (charA == charB) continue;
 
       int getCharType(String char) {
@@ -206,11 +206,11 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
       int typeB = getCharType(charB);
 
       if (typeA != typeB) return typeA.compareTo(typeB);
-      
+
       // 同类型，直接比较字符编码
       return charA.compareTo(charB);
     }
-    
+
     // 如果前缀都相同，长度短的排前面
     return titleA.length.compareTo(titleB.length);
   }
@@ -945,7 +945,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
     } else if (_tabController.index == 2) {
       filteredBlocks = blocks.where((b) => b.tag == "计划").toList();
     }
-    
+
     // 新增：根据开关过滤已完成/已废弃
     if (!_showCompletedOverview) {
       filteredBlocks = filteredBlocks.where((b) => b.status != TimeStatus.completed && b.status != TimeStatus.deserted).toList();
@@ -964,19 +964,19 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
         final double itemWidth = (gridWidth - 48) / 4;
         // 增加 itemHeight 以解决溢出问题
         final double itemHeight = itemWidth / 0.7; // 调整宽高比，增加高度
-        
+
         const double mainAxisSpacing = 4.0;
-        
-        const double topPadding = 32.0; 
+
+        const double topPadding = 32.0;
         const double bottomPadding = 16.0;
-        const double buttonHeight = 30.0; 
+        const double buttonHeight = 30.0;
         const double totalPadding = topPadding + bottomPadding + buttonHeight;
 
         final int rowCount = (displayCount / 4).ceil();
-        
+
         final double contentHeight = rowCount * itemHeight + (rowCount > 0 ? (rowCount - 1) * mainAxisSpacing : 0);
         final double expandedHeight = contentHeight + totalPadding - 2;
-        
+
         final int collapsedRows = rowCount <= 1 ? 1 : 2;
         final double collapsedContentHeight = collapsedRows * itemHeight + (collapsedRows > 0 ? (collapsedRows - 1) * mainAxisSpacing : 0);
         final double collapsedHeight = collapsedContentHeight + totalPadding - 2;
@@ -1004,17 +1004,17 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                   )
                 ],
               ),
-              clipBehavior: Clip.hardEdge, 
+              clipBehavior: Clip.hardEdge,
               child: Stack(
                 children: [
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 32, 16, 16 + buttonHeight), 
+                    padding: const EdgeInsets.fromLTRB(16, 32, 16, 16 + buttonHeight),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4,
                       crossAxisSpacing: 16,
-                      mainAxisSpacing: 4, 
+                      mainAxisSpacing: 4,
                       childAspectRatio: 0.7, // 对应调整宽高比
                     ),
                     itemCount: displayCount,
@@ -1119,7 +1119,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
 
   Widget _buildMediaCard(int index) {
     final imageName = _kImageAssets[index];
-    
+
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -1187,7 +1187,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
                         begin: const Offset(0.0, 1.0),
                         end: Offset.zero,
                       ).animate(animation);
-                      
+
                       final outAnimation = Tween<Offset>(
                         begin: const Offset(0.0, -1.0),
                         end: Offset.zero,
@@ -1233,13 +1233,13 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   Widget _buildBlockCircleItem(TimeBlock block) {
     // 解析日程颜色
     final blockColor = _parseColor(block.color);
-    
+
     // 判断超时状态
     final isTimeout = block.status == TimeStatus.timeout;
-    
+
     // 标题颜色
     final titleColor = isTimeout ? Colors.red : Colors.black;
-    
+
     return Column(
       children: [
         // 晶体磁贴
@@ -1307,7 +1307,7 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 11, 
+            fontSize: 11,
             fontWeight: FontWeight.bold,
             color: titleColor,
           ),
@@ -1431,7 +1431,7 @@ class _TodoItem extends StatelessWidget {
                 color: Colors.black, // 黑色分隔符
                 margin: const EdgeInsets.symmetric(horizontal: 4),
               ),
-              
+
               const SizedBox(width: 4),
 
               // 右侧状态和颜色点 (不使用 Expanded，自然撑开)
@@ -1642,10 +1642,10 @@ class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
-            
+
             const Text("待办样貌", style: TextStyle(fontSize: 14, color: Colors.grey)),
             const SizedBox(height: 8),
-            
+
             // 样式选择器
             Row(
               children: TodoStyle.values.map((style) {
@@ -1679,9 +1679,9 @@ class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
                 );
               }).toList(),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // 预览区域
             Container(
               decoration: BoxDecoration(
@@ -1692,10 +1692,10 @@ class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
               padding: const EdgeInsets.all(12),
               child: buildPreview(),
             ),
-            
+
             const SizedBox(height: 12),
             const Divider(),
-            
+
             // 开关区域 (自定义布局)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -1704,7 +1704,7 @@ class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
                 children: [
                   // 左侧文字：缩小，靠左
                   const Text(
-                    "显示已完成待办", 
+                    "显示已完成待办",
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
                   ),
                   // 右侧开关：缩小，靠右
@@ -1724,7 +1724,7 @@ class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
@@ -1946,7 +1946,7 @@ class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
             color: Colors.black,
             margin: const EdgeInsets.symmetric(horizontal: 4),
           ),
-          
+
           const SizedBox(width: 4),
 
           // 右侧状态和颜色点
@@ -2059,7 +2059,7 @@ class _TodoListTabPainter extends CustomPainter {
     path.quadraticBezierTo(size.width - 15, 0, size.width - 10, 10); // 上端圆角
     path.lineTo(size.width - 5, size.height - 10); // 斜坡
     path.quadraticBezierTo(size.width, size.height, size.width + 10, size.height); // 下端圆角 (连接主体)
-    
+
     // 闭合路径
     path.lineTo(0, size.height);
     path.close();

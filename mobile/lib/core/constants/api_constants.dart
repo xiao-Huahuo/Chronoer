@@ -20,4 +20,7 @@ class ApiConstants {
   static const String statsDaily = "/stats/daily-time-distribution";
   static const String statsWorkTrend = "/stats/working-duration";
   static const String statsTodayProgress = "/stats/today-progress";
+  
+  // Settings
+  static const String settings = "/settings/";
 }

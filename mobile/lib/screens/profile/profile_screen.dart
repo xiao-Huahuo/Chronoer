@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../providers/auth_provider.dart';
+import '../settings_screen.dart'; // 引入设置页面
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -83,7 +84,12 @@ class ProfileScreen extends StatelessWidget {
                   const Divider(height: 1),
                   _buildInfoTile(Icons.login, "上次登录", dateFormat.format(user.lastLogin)),
                 ]),
-                
+
+                const SizedBox(height: 16),
+
+                // 系统设置入口
+                _buildSettingsCard(context),
+
                 const SizedBox(height: 30),
                 
                 // 退出登录按钮
@@ -136,6 +142,35 @@ class ProfileScreen extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(children: children),
+      ),
+    );
+  }
+  
+  Widget _buildSettingsCard(BuildContext context) {
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: Colors.grey.withOpacity(0.1), width: 1),
+      ),
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF00E2DC).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(Icons.settings, color: Color(0xFF00E2DC), size: 20),
+        ),
+        title: const Text("系统设置", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF002059))),
+        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const SettingsScreen()),
+          );
+        },
       ),
     );
   }

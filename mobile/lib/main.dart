@@ -3,7 +3,8 @@ import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/time_block_provider.dart';
 import 'providers/stats_provider.dart';
-import 'providers/schedule_provider.dart'; // 引入 ScheduleProvider
+import 'providers/schedule_provider.dart';
+import 'providers/sys_config_provider.dart'; // 引入 SysConfigProvider
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'services/notification_service.dart';
@@ -34,7 +35,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => TimeBlockProvider()),
         ChangeNotifierProvider(create: (_) => StatsProvider()),
-        ChangeNotifierProvider(create: (_) => ScheduleProvider()), // 注册 ScheduleProvider
+        ChangeNotifierProvider(create: (_) => ScheduleProvider()),
+        ChangeNotifierProvider(create: (_) => SysConfigProvider()), // 注册 SysConfigProvider
       ],
       child: MaterialApp(
         title: 'Chronoer',
@@ -153,6 +155,10 @@ class _AuthWrapperState extends State<AuthWrapper> {
     return Consumer<AuthProvider>(
       builder: (context, auth, _) {
         if (auth.isAuthenticated) {
+          // 登录成功后，加载系统设置
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Provider.of<SysConfigProvider>(context, listen: false).fetchConfig();
+          });
           return const HomeScreen();
         } else {
           return const LoginScreen();
