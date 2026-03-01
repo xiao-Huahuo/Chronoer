@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/time_block_provider.dart';
+import '../../providers/sys_config_provider.dart'; // 引入 SysConfigProvider
 import '../time_block/time_block_list_screen.dart';
 import '../time_block/create_block_screen.dart';
 import '../profile/profile_screen.dart';
@@ -17,6 +18,15 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // 登录成功进入主页后，立即获取系统配置
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<SysConfigProvider>(context, listen: false).fetchConfig();
+    });
+  }
 
   void _onTabTapped(int index) {
     setState(() {

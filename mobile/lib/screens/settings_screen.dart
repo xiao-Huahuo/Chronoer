@@ -64,6 +64,7 @@ class SettingsScreen extends StatelessWidget {
       case 'banner':
         return '横幅模式';
       case 'block':
+      case 'grid':
         return '方块模式';
       default:
         return '未知';
@@ -96,11 +97,15 @@ class SettingsScreen extends StatelessWidget {
                     segments: const [
                       ButtonSegment(value: 'list', label: Text('清单')),
                       ButtonSegment(value: 'banner', label: Text('横幅')),
-                      ButtonSegment(value: 'block', label: Text('方块')),
+                      ButtonSegment(value: 'grid', label: Text('方块')),
                     ],
-                    selected: {config.todoLayout},
+                    selected: {config.todoLayout == 'block' ? 'grid' : config.todoLayout},
                     onSelectionChanged: (Set<String> newSelection) {
-                      provider.updateConfig(todoLayout: newSelection.first);
+                      String newLayout = newSelection.first;
+                      // 如果选择的是 grid，后端可能需要 block，这里保持一致性，假设后端接受 grid 或 block
+                      // 如果后端只接受 block，这里需要转换
+                      if (newLayout == 'grid') newLayout = 'block'; 
+                      provider.updateConfig(todoLayout: newLayout);
                     },
                   ),
                   const SizedBox(height: 16),

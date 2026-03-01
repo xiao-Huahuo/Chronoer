@@ -83,12 +83,10 @@ class ProfileScreen extends StatelessWidget {
                   _buildInfoTile(Icons.access_time, "注册时间", dateFormat.format(user.createdTime)),
                   const Divider(height: 1),
                   _buildInfoTile(Icons.login, "上次登录", dateFormat.format(user.lastLogin)),
+                  const Divider(height: 1),
+                  // 系统设置入口
+                  _buildSettingsTile(context),
                 ]),
-
-                const SizedBox(height: 16),
-
-                // 系统设置入口
-                _buildSettingsCard(context),
 
                 const SizedBox(height: 30),
                 
@@ -146,32 +144,24 @@ class ProfileScreen extends StatelessWidget {
     );
   }
   
-  Widget _buildSettingsCard(BuildContext context) {
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: Colors.grey.withOpacity(0.1), width: 1),
-      ),
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF00E2DC).withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Icon(Icons.settings, color: Color(0xFF00E2DC), size: 20),
+  Widget _buildSettingsTile(BuildContext context) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF00E2DC).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
         ),
-        title: const Text("系统设置", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF002059))),
-        trailing: const Icon(Icons.chevron_right, color: Colors.grey),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const SettingsScreen()),
-          );
-        },
+        child: const Icon(Icons.settings, color: Color(0xFF00E2DC), size: 20),
       ),
+      title: const Text("系统设置", style: TextStyle(fontSize: 14, color: Colors.grey)),
+      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const SettingsScreen()),
+        );
+      },
     );
   }
 
