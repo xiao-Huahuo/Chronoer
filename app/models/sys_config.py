@@ -13,4 +13,4 @@ class SysConfigBase(SQLModel):
 
 class SysConfig(SysConfigBase, table=True):
     __tablename__ = "sys_config"
-    user_id: Optional[int] = Field(default=None, primary_key=True, foreign_key="user.uid")  # 直接用用户ID作为主键
+    uid: Optional[int] = Field(default=None, primary_key=True, foreign_key="user.uid")  # 直接用用户UID作为主键

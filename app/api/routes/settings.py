@@ -18,12 +18,12 @@ def get_settings(
     如果设置不存在，会自动创建默认设置。
     """
     # 尝试查找当前用户的设置
-    # 因为 user_id 是主键，直接用 session.get 即可
-    settings = session.get(SysConfig, current_user.id)
+    # 因为 uid 是主键，直接用 session.get 即可
+    settings = session.get(SysConfig, current_user.uid)
     
     # 如果不存在，则创建默认设置
     if not settings:
-        settings = SysConfig(user_id=current_user.id)
+        settings = SysConfig(uid=current_user.uid)
         session.add(settings)
         session.commit()
         session.refresh(settings)
@@ -40,11 +40,11 @@ def update_settings(
     更新当前用户的系统设置（部分更新）。
     """
     # 查找当前设置
-    settings = session.get(SysConfig, current_user.id)
+    settings = session.get(SysConfig, current_user.uid)
     
     # 如果不存在，先创建默认的
     if not settings:
-        settings = SysConfig(user_id=current_user.id)
+        settings = SysConfig(uid=current_user.uid)
         session.add(settings) # 注意：这里先add但不commit，下面update会一起提交，或者为了安全先commit一次也可以
         session.commit()
         session.refresh(settings)

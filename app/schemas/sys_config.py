@@ -4,7 +4,7 @@ from app.models.sys_config import SysConfigBase
 
 
 class SysConfigRead(SysConfigBase):
-    user_id: int
+    uid: int
 
 
 class SysConfigUpdate(SQLModel):
