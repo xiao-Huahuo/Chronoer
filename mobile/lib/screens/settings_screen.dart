@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/sys_config_provider.dart';
+import 'time_block/time_block_list_screen.dart'; // 引入 TimeBlockListScreen 以复用 TodoSettingsScreen
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -48,7 +49,11 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text('当前样式: ${_getLayoutName(config.todoLayout)}'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
-                _showTodoSettingsDialog(context, provider);
+                // 直接跳转到独立的待办插件设置页面
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const TodoSettingsScreen()),
+                );
               },
             ),
           ],
@@ -69,59 +74,5 @@ class SettingsScreen extends StatelessWidget {
       default:
         return '未知';
     }
-  }
-
-  void _showTodoSettingsDialog(BuildContext context, SysConfigProvider provider) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) {
-        return Consumer<SysConfigProvider>(
-          builder: (context, provider, _) {
-            final config = provider.config;
-            if (config == null) return const SizedBox();
-
-            return Container(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '待办插件设置',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('待办样貌'),
-                  const SizedBox(height: 8),
-                  SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'list', label: Text('清单')),
-                      ButtonSegment(value: 'banner', label: Text('横幅')),
-                      ButtonSegment(value: 'grid', label: Text('方块')),
-                    ],
-                    selected: {config.todoLayout == 'block' ? 'grid' : config.todoLayout},
-                    onSelectionChanged: (Set<String> newSelection) {
-                      String newLayout = newSelection.first;
-                      // 如果选择的是 grid，后端可能需要 block，这里保持一致性，假设后端接受 grid 或 block
-                      // 如果后端只接受 block，这里需要转换
-                      if (newLayout == 'grid') newLayout = 'block'; 
-                      provider.updateConfig(todoLayout: newLayout);
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  SwitchListTile(
-                    title: const Text('显示已完成待办'),
-                    value: config.todoShowCompleted,
-                    onChanged: (bool value) {
-                      provider.updateConfig(todoShowCompleted: value);
-                    },
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 }

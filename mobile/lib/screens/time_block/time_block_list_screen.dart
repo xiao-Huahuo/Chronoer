@@ -275,11 +275,9 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   }
 
   void _showSettingsDialog() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return const _TodoSettingsDialog();
-      },
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const TodoSettingsScreen()),
     );
   }
 
@@ -1506,237 +1504,225 @@ class _BannerTodoItem extends StatelessWidget {
   }
 }
 
-class _TodoSettingsDialog extends StatefulWidget {
-  const _TodoSettingsDialog();
+// 将 _TodoSettingsDialog 改名为 TodoSettingsScreen 并改为 Scaffold 页面
+class TodoSettingsScreen extends StatefulWidget {
+  const TodoSettingsScreen({super.key});
 
   @override
-  State<_TodoSettingsDialog> createState() => _TodoSettingsDialogState();
+  State<TodoSettingsScreen> createState() => _TodoSettingsScreenState();
 }
 
-class _TodoSettingsDialogState extends State<_TodoSettingsDialog> {
+class _TodoSettingsScreenState extends State<TodoSettingsScreen> {
   @override
   Widget build(BuildContext context) {
-    return Consumer<SysConfigProvider>(
-      builder: (context, provider, _) {
-        final config = provider.config;
-        if (config == null) return const Center(child: CircularProgressIndicator());
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('待办插件设置'),
+      ),
+      body: Consumer<SysConfigProvider>(
+        builder: (context, provider, _) {
+          final config = provider.config;
+          if (config == null) return const Center(child: CircularProgressIndicator());
 
-        final showCompleted = config.todoShowCompleted;
-        final todoStyleStr = config.todoLayout;
-        
-        TodoStyle todoStyle;
-        switch (todoStyleStr) {
-          case 'banner':
-            todoStyle = TodoStyle.banner;
-            break;
-          case 'block':
-          case 'grid':
-            todoStyle = TodoStyle.grid;
-            break;
-          case 'list':
-          default:
-            todoStyle = TodoStyle.list;
-            break;
-        }
-
-        final previewBlockOngoing = TimeBlock(
-          id: -1,
-          title: "去超市买菜",
-          content: "",
-          comment: "",
-          tag: "待办",
-          color: "#3498db",
-          status: TimeStatus.planning,
-          hasAlarm: true,
-          timeFrom: DateTime.now(),
-        );
-
-        final previewBlockCompleted = TimeBlock(
-          id: -2,
-          title: "取快递",
-          content: "",
-          comment: "",
-          tag: "待办",
-          color: "#2ecc71",
-          status: TimeStatus.completed,
-        );
-
-        final previewBlockThird = TimeBlock(
-          id: -3,
-          title: "完成作业",
-          content: "",
-          comment: "",
-          tag: "待办",
-          color: "#e74c3c",
-          status: TimeStatus.planning,
-          hasAlarm: false,
-          timeFrom: DateTime.now(),
-        );
-
-        Widget buildPreview() {
-          switch (todoStyle) {
-            case TodoStyle.list:
-              return Column(
-                children: [
-                  _TodoItem(
-                    block: previewBlockOngoing,
-                    isLast: !showCompleted, 
-                    onStatusToggle: () {}, 
-                    onTimePick: () {},
-                    onDiscard: () {},
-                  ),
-                  if (showCompleted)
-                    _TodoItem(
-                      block: previewBlockCompleted,
-                      isLast: true,
-                      onStatusToggle: () {},
-                      onTimePick: null, 
-                      onDiscard: null, 
-                    ),
-                ],
-              );
-            case TodoStyle.banner:
-              return Column(
-                children: [
-                  _BannerTodoItem(block: previewBlockOngoing, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {}),
-                  if (showCompleted)
-                    _BannerTodoItem(block: previewBlockCompleted, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {}),
-                ],
-              );
-            case TodoStyle.grid:
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: _BannerTodoItem(block: previewBlockOngoing, isGridItem: true, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {})),
-                        const SizedBox(width: 8),
-                        Expanded(child: _BannerTodoItem(block: previewBlockThird, isGridItem: true, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {})),
-                    ],
-                  ),
-                  if (showCompleted)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: _BannerTodoItem(block: previewBlockCompleted, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {}),
-                    ),
-                ],
-              );
+          final showCompleted = config.todoShowCompleted;
+          final todoStyleStr = config.todoLayout;
+          
+          TodoStyle todoStyle;
+          switch (todoStyleStr) {
+            case 'banner':
+              todoStyle = TodoStyle.banner;
+              break;
+            case 'block':
+            case 'grid':
+              todoStyle = TodoStyle.grid;
+              break;
+            case 'list':
+            default:
+              todoStyle = TodoStyle.list;
+              break;
           }
-        }
 
-        return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          child: Padding(
+          final previewBlockOngoing = TimeBlock(
+            id: -1,
+            title: "去超市买菜",
+            content: "",
+            comment: "",
+            tag: "待办",
+            color: "#3498db",
+            status: TimeStatus.planning,
+            hasAlarm: true,
+            timeFrom: DateTime.now(),
+          );
+
+          final previewBlockCompleted = TimeBlock(
+            id: -2,
+            title: "取快递",
+            content: "",
+            comment: "",
+            tag: "待办",
+            color: "#2ecc71",
+            status: TimeStatus.completed,
+          );
+
+          final previewBlockThird = TimeBlock(
+            id: -3,
+            title: "完成作业",
+            content: "",
+            comment: "",
+            tag: "待办",
+            color: "#e74c3c",
+            status: TimeStatus.planning,
+            hasAlarm: false,
+            timeFrom: DateTime.now(),
+          );
+
+          Widget buildPreview() {
+            switch (todoStyle) {
+              case TodoStyle.list:
+                return Column(
+                  children: [
+                    _TodoItem(
+                      block: previewBlockOngoing,
+                      isLast: !showCompleted, 
+                      onStatusToggle: () {}, 
+                      onTimePick: () {},
+                      onDiscard: () {},
+                    ),
+                    if (showCompleted)
+                      _TodoItem(
+                        block: previewBlockCompleted,
+                        isLast: true,
+                        onStatusToggle: () {},
+                        onTimePick: null, 
+                        onDiscard: null, 
+                      ),
+                  ],
+                );
+              case TodoStyle.banner:
+                return Column(
+                  children: [
+                    _BannerTodoItem(block: previewBlockOngoing, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {}),
+                    if (showCompleted)
+                      _BannerTodoItem(block: previewBlockCompleted, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {}),
+                  ],
+                );
+              case TodoStyle.grid:
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: _BannerTodoItem(block: previewBlockOngoing, isGridItem: true, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {})),
+                          const SizedBox(width: 8),
+                          Expanded(child: _BannerTodoItem(block: previewBlockThird, isGridItem: true, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {})),
+                      ],
+                    ),
+                    if (showCompleted)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: _BannerTodoItem(block: previewBlockCompleted, onStatusToggle: () {}, onTimePick: () {}, onDiscard: () {}),
+                      ),
+                  ],
+                );
+            }
+          }
+
+          return ListView(
             padding: const EdgeInsets.all(20.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "待办插件设置",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            children: [
+              const Text("待办样貌", style: TextStyle(fontSize: 14, color: Colors.grey)),
+              const SizedBox(height: 8),
+
+              Row(
+                children: TodoStyle.values.map((style) {
+                  final isSelected = todoStyle == style;
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        String newLayout;
+                        switch (style) {
+                          case TodoStyle.banner:
+                            newLayout = 'banner';
+                            break;
+                          case TodoStyle.grid:
+                            newLayout = 'grid'; 
+                            break;
+                          case TodoStyle.list:
+                          default:
+                            newLayout = 'list';
+                            break;
+                        }
+                        provider.updateConfig(todoLayout: newLayout);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: isSelected ? const Color(0xFF5858BC) : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          todoStyleNames[style]!, 
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isSelected ? Colors.white : Colors.black87,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+
+              const SizedBox(height: 16),
+
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.grey.shade200, width: 1),
                 ),
-                const SizedBox(height: 20),
+                padding: const EdgeInsets.all(12),
+                child: buildPreview(),
+              ),
 
-                const Text("待办样貌", style: TextStyle(fontSize: 14, color: Colors.grey)),
-                const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              const Divider(),
 
-                Row(
-                  children: TodoStyle.values.map((style) {
-                    final isSelected = todoStyle == style;
-                    return Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          String newLayout;
-                          switch (style) {
-                            case TodoStyle.banner:
-                              newLayout = 'banner';
-                              break;
-                            case TodoStyle.grid:
-                              newLayout = 'grid'; 
-                              break;
-                            case TodoStyle.list:
-                            default:
-                              newLayout = 'list';
-                              break;
-                          }
-                          provider.updateConfig(todoLayout: newLayout);
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      "显示已完成待办",
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                    ),
+                    Transform.scale(
+                      scale: 0.6, 
+                      child: Switch(
+                        value: showCompleted,
+                        activeColor: const Color(0xFF5858BC),
+                        onChanged: (val) {
+                          provider.updateConfig(todoShowCompleted: val);
                         },
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF5858BC) : Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            todoStyleNames[style]!, 
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: isSelected ? Colors.white : Colors.black87,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            ),
-                          ),
-                        ),
                       ),
-                    );
-                  }).toList(),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 16),
-
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade200, width: 1),
-                  ),
-                  padding: const EdgeInsets.all(12),
-                  child: buildPreview(),
-                ),
-
-                const SizedBox(height: 12),
-                const Divider(),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        "显示已完成待办",
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
-                      ),
-                      Transform.scale(
-                        scale: 0.6, 
-                        child: Switch(
-                          value: showCompleted,
-                          activeColor: const Color(0xFF5858BC),
-                          onChanged: (val) {
-                            provider.updateConfig(todoShowCompleted: val);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text("关闭", style: TextStyle(color: Color(0xFF5858BC))),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
+
+// 保留 _TodoSettingsDialog 供 TimeBlockListScreen 使用，但内部直接复用 TodoSettingsScreen 的逻辑或者直接跳转
+// 为了保持一致性，TimeBlockListScreen 的齿轮点击也应该跳转到 TodoSettingsScreen
+// 所以这里不需要 _TodoSettingsDialog 了，只需要 TodoSettingsScreen
 
 class _TodoListTabPainter extends CustomPainter {
   @override
