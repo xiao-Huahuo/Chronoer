@@ -84,9 +84,6 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TimeBlockProvider>(context, listen: false).fetchBlocks();
-      // 配置获取已在 HomeScreen/AuthWrapper 中处理，这里不需要重复获取，
-      // 但为了保险起见（如直接跳转），可以保留或移除。
-      // Provider.of<SysConfigProvider>(context, listen: false).fetchConfig();
     });
   }
 
@@ -955,66 +952,34 @@ class _TimeBlockListScreenState extends State<TimeBlockListScreen> with SingleTi
   }
 
   Widget _buildBlockCircleItem(TimeBlock block) {
-    final blockColor = _parseColor(block.color);
+    // final blockColor = _parseColor(block.color); // 不再使用日程块自带颜色
     final isTimeout = block.status == TimeStatus.timeout;
-    final titleColor = isTimeout ? Colors.red : Colors.black;
+    // 修正：背景是白色的，所以标题应该是黑色，除非超时
+    final titleColor = isTimeout ? Colors.red : Colors.black; 
 
     return Column(
       children: [
+        // 晶体磁贴 -> 改为纯色圆角方块
         Container(
           width: 60,
           height: 60,
           decoration: BoxDecoration(
+            // color: const Color(0xFF5858BC), // 之前是纯色
             gradient: const LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
               colors: [
-                Colors.white,        
-                Color(0xFFE0F7FA),   
-                Color(0xFF87CEFA),   
-                Color(0xFF5858BC),   
+                Color(0xFF002059), // 深蓝
+                Color(0xFF5858BC), // 晶蓝
+                Color(0xFF87CEFA), // 天蓝
+                Color(0xFFE0F7FA), // 极浅蓝
               ],
-              stops: [0.0, 0.3, 0.7, 1.0],
             ),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(24),
-              topRight: Radius.zero,
-              bottomLeft: Radius.zero,
-              bottomRight: Radius.circular(24),
-            ),
-            border: Border.all(color: Colors.white, width: 1.5), 
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF5858BC).withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(12), // 四个角都圆角
+            // 移除阴影
           ),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 4,
-                right: 4,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: blockColor,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: blockColor.withOpacity(0.4),
-                        blurRadius: 4,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                    border: Border.all(color: Colors.white, width: 1), 
-                  ),
-                ),
-              ),
-            ],
-          ),
+          // 移除右上角小圆点
+          child: const SizedBox(), 
         ),
         const SizedBox(height: 4),
         Text(
