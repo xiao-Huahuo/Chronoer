@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.core.database import create_db_and_tables
-from app.api.routes import user,login,time_block,stats,schedule,schedule_rule
+from app.api.routes import user,login,time_block,stats,schedule,schedule_rule,settings
 from app.services.db_init import init_db_data
 
 # 定义生命周期管理器
@@ -24,6 +24,7 @@ app.include_router(time_block.router,prefix="/time",tags=["time","time-block"])
 app.include_router(stats.router,prefix="/stats",tags=["stats","statistics","graph"])
 app.include_router(schedule.router,prefix="/schedule",tags=["schedule"])
 app.include_router(schedule_rule.router,prefix="/schedule-rule",tags=["schedule-rule"])
+app.include_router(settings.router,prefix="/settings",tags=["settings","sys-config"])
 
 
 
