@@ -53,7 +53,7 @@ class _LogoWidgetState extends State<LogoWidget> with SingleTickerProviderStateM
         children: List.generate(_text.length, (index) {
           final start = index * 0.1;
           final end = start + 0.4;
-          
+
           final animation = CurvedAnimation(
             parent: _controller,
             curve: Interval(
@@ -93,7 +93,7 @@ class _LogoWidgetState extends State<LogoWidget> with SingleTickerProviderStateM
     // 等动画播放完再包上 Hero？太复杂了。
     // 实际上，只要 tag 一致，Hero 应该能处理。
     // 让我们试试保留 Hero。
-    
+
     return Hero(
       tag: 'app_logo',
       child: Material(
